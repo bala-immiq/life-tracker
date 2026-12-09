@@ -260,6 +260,21 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .ef{padding:12px 0;border-bottom:1px solid #221d2d}
 .payf{margin-top:12px;border-top:1px solid #2b2537;padding-top:4px}
 @media(max-width:480px){.cfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nrow{grid-template-columns:86px minmax(0,1fr) auto}.big2{font-size:30px}}
+.skhero{display:flex;gap:16px;align-items:center}
+.sktag{display:inline-block;padding:3px 10px;border-radius:999px;font:800 12px "Nunito Sans",sans-serif;white-space:nowrap}
+.skph{display:flex;gap:3px;margin-top:12px}.skph i{flex:1;height:8px;border-radius:4px;min-width:3px}
+.skphase{padding:14px 16px}
+.skhead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:transparent;border:0;color:#f4effa;text-align:left;min-height:48px;padding:0;cursor:pointer}
+.skhead b{font:700 17px Outfit,sans-serif}.skhead small{display:block;color:#a89fba;font-size:13px;font-weight:600}.skhead .chev{flex:none;font:700 24px Outfit,sans-serif;color:#ff8ac4;width:34px;text-align:center}
+.skc{border-top:1px solid #221d2d;padding:4px 0}.skc:first-of-type{margin-top:10px}
+.skcrow{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.skcrow input[type=checkbox],.skt input[type=checkbox]{width:24px;height:24px;min-height:0;margin:0;padding:0;flex:none;accent-color:#c81d77}
+.skct{background:transparent;border:0;color:#f4effa;text-align:left;min-height:48px;padding:4px 0;font:15px "Nunito Sans",sans-serif;cursor:pointer}.skct small{display:block;color:#a89fba;font-size:12.5px}
+.skc.fin .skct span{color:#a89fba;text-decoration:line-through;text-decoration-color:#ffffff44}
+.star{width:44px;height:44px;border:0;background:transparent;font-size:24px;color:#a89fba;cursor:pointer}.star.on{color:#ff5fb0}
+.newtag{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;background:linear-gradient(135deg,#c81d77,#6710c2);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}
+.skt{list-style:none;margin:0 0 8px 34px;padding:0}.skt li{border-top:1px dashed #2b2537}.skt li:first-child{border-top:0}
+.skl{display:flex;gap:10px;align-items:flex-start;margin:0;padding:9px 0;font-weight:400;font-size:15px;cursor:pointer}.skl small{color:#a89fba}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 </style>
@@ -311,6 +326,7 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="skills-data.js"></script>
 <script>
 {
 const sb = window.supabase.createClient("https://nthkujotjbpeforlgscw.supabase.co", "sb_publishable_P8Y6x3lP3CYYOcx1GUOTqQ_NRVK-QRG");
@@ -384,10 +400,11 @@ const ROUTES = {
  "wealth-cashflow-income": { t: "Add Income", d: "Record money you received.", icon: "cf_income", view: "cfi" },
  "wealth-cashflow-liability": { t: "Liabilities", d: "Add loans and pay them off.", icon: "cf_liab", view: "cfl" },
  "wealth-cashflow-history": { t: "History", d: "Every income and expense, with filters.", icon: "cf_hist", view: "cfh" },
- skill: { t: "Skill", d: "Hard skills and soft skills on the way to spatial computing." },
+ skill: { t: "Skill", d: "Four learning tracks. Tick courses and topics as you finish them.", view: "skill" },
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
- settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health", "settings-wealth"] },
+ settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health", "settings-wealth", "settings-skill"] },
+ "settings-skill": { t: "Skill", d: "Tracks, weekly goal and your progress backup.", icon: "skill", view: "skset" },
  "settings-wealth": { t: "Wealth", d: "Settings for your cashflow.", icon: "wealth", kids: ["settings-wealth-cashflow", "settings-wealth-categories", "settings-wealth-liabilities"] },
  "settings-wealth-cashflow": { t: "Cashflow", d: "Currency, month start, spending limit and savings goal.", icon: "cf_flow", view: "cfset" },
  "settings-wealth-categories": { t: "Categories", d: "Expense and income categories and budgets.", icon: "cf_tag", view: "cfcat" },
@@ -2361,6 +2378,7 @@ async function vDash(el, g) {
    '<div class="box"><b>Your mix, last 30 days</b>' + (rxMix.length ? rxMix.map(x => '<div class="bk"><div class="row" style="margin:0"><span>' + esc(x.a.name) + (x.a.stop_date ? ' <small class="muted">(stopped)</small>' : '') + '</span><small class="muted">' + x.n + (x.n === 1 ? ' time' : ' times') + '</small></div><div class="pbar"><i style="width:' + (x.n / rxMax * 100).toFixed(1) + '%"></i></div></div>').join("") : '<p class="muted">Nothing yet.</p>') + '</div>' +
    '<div class="box"><b>Recent</b>' + (rxRecent.length ? '<ul class="tl">' + rxRecent.map(l => { const a = RXd.acts.find(x => x.id === l.activity_id); return '<li class="up">' + esc(a ? a.name : "Relaxation") + (l.note ? ' · ' + esc(l.note) : '') + '<small>' + nice(l.day) + '</small></li>'; }).join("") + '</ul>' : '<p class="muted">Nothing logged yet. Open <a href="#health-mental-relaxation" style="color:#ff8ac4">Relaxation</a> to start.</p>') + '</div>';
   el.innerHTML += cashDash(CD, cfPer, spW);
+  el.innerHTML += skDash();
   el.querySelectorAll(".seg button[data-cfp]").forEach(b => b.onclick = () => { cfPer = b.dataset.cfp; draw(); });
   el.querySelectorAll(".seg button[data-rxr]").forEach(b => b.onclick = () => { rangeRx = +b.dataset.rxr; draw(); });
   el.querySelectorAll(".seg button[data-spr]").forEach(b => b.onclick = () => { rangeSp = +b.dataset.spr; draw(); });
@@ -2426,7 +2444,187 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet, sp: vSpir, spset: vSpirSet, rx: vRelax, rxset: vRelaxSet, cfx: vCashAdd("expense"), cfi: vCashAdd("income"), cfl: vCashLib, cfh: vCashHist, cfset: vCashSet, cfcat: vCashCats, cflset: vCashLibSet };
+/* ---------- skill: learning tracks, dashboard, settings ---------- */
+const SD = window.SKILL_DATA || [];
+const SKL = [["Starter", 0], ["Foundation", 10], ["Practitioner", 25], ["Skilled", 45], ["Advanced", 65], ["Expert", 85]];
+let skTrack = null, skQ = "", skHide = false, skOpenP = {}, skOpenC = {}, skTimer = null, skArm = null;
+const skCfg = () => { const s = SET.skills || {}; return { active: Array.isArray(s.active) ? s.active : SD.map(t => t.id), done: s.done || {}, focus: s.focus || {}, weekGoal: Number(s.weekGoal) || 5, hideNew: !!s.hideNew }; };
+const skMap = {}; SD.forEach(t => t.phases.forEach(p => p.courses.forEach(c => { skMap[c.id] = { c, t, p }; })));
+const skVis = (c, cfg) => !(cfg.hideNew && c.n);
+const skK = (id, i) => id + ":" + i;
+const skCD = (c, cfg) => { let n = 0; c.tp.forEach((_, i) => { if (cfg.done[skK(c.id, i)]) n++; }); return n; };
+const addD = (s, n) => { const x = new Date(s + "T12:00:00"); x.setDate(x.getDate() + n); return ymd(x); };
+const wkStart = s => { const x = new Date(s + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); };
+const dayDiff = (a, b) => Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 864e5);
+function skStats(t, cfg) {
+ let topics = 0, done = 0, courses = 0, cdone = 0;
+ const phases = t.phases.map(p => {
+  let pt = 0, pd = 0, pc = 0, pcd = 0;
+  p.courses.filter(c => skVis(c, cfg)).forEach(c => { const d = skCD(c, cfg); pt += c.tp.length; pd += d; pc++; if (d === c.tp.length) pcd++; });
+  topics += pt; done += pd; courses += pc; cdone += pcd;
+  return { p, pt, pd, pc, pcd, pct: pt ? Math.round(100 * pd / pt) : 100 };
+ }).filter(x => x.pc);
+ const pct = topics ? 100 * done / topics : 0, lvl = SKL.reduce((a, l, i) => pct >= l[1] ? i : a, 0), curP = phases.find(x => x.pct < 100) || null;
+ let next = null;
+ if (curP) {
+  const f = cfg.focus[t.id], fc = f && skMap[f] && skVis(skMap[f].c, cfg) ? skMap[f].c : null;
+  next = fc && skCD(fc, cfg) < fc.tp.length ? fc : curP.p.courses.filter(c => skVis(c, cfg)).find(c => skCD(c, cfg) < c.tp.length) || null;
+ }
+ return { topics, done, courses, cdone, phases, pct, lvl, curP, next };
+}
+function skAll(cfg) {
+ return Object.entries(cfg.done).map(([k, d]) => { const [id, i] = k.split(":"), m = skMap[id]; return m ? { k, d, id, i: Number(i), m } : null; }).filter(Boolean).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+}
+function skStreak(list) {
+ const days = new Set(list.map(x => x.d)); let n = 0, d = today();
+ if (!days.has(d)) d = addD(d, -1);
+ while (days.has(d)) { n++; d = addD(d, -1); }
+ return n;
+}
+function skRing(pct, size) {
+ const r = size / 2 - 8, c = 2 * Math.PI * r, o = c * (1 - Math.min(100, pct) / 100);
+ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' + Math.round(pct) + ' percent done"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#2b2537" stroke-width="9"/><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#ff5fb0" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + o.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#f4effa" style="font:700 ' + Math.round(size / 4.2) + 'px Outfit,sans-serif">' + Math.round(pct) + '%</text></svg>';
+}
+function skSave() {
+ clearTimeout(skTimer);
+ const m = $("skmsg"); if (m) { m.textContent = "Saving…"; m.className = "msg"; }
+ skTimer = setTimeout(async () => {
+  const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: SET, updated_at: new Date().toISOString() });
+  const mm = $("skmsg"); if (mm) { mm.textContent = error ? "Could not save: " + error.message : "Saved."; mm.className = "msg " + (error ? "err" : "ok"); }
+ }, 450);
+}
+function skPut(patch) { SET = Object.assign({}, SET, { skills: Object.assign(skCfg(), patch) }); skSave(); }
+function skTick(key, on) { const done = Object.assign({}, skCfg().done); if (on) { if (!done[key]) done[key] = today(); } else delete done[key]; skPut({ done }); }
+function skTickCourse(id, on) { const c = skMap[id].c, done = Object.assign({}, skCfg().done); c.tp.forEach((_, i) => { const k = skK(id, i); if (on) { if (!done[k]) done[k] = today(); } else delete done[k]; }); skPut({ done }); }
+const skTag = (t, s) => '<span class="sktag" style="background:' + t.color + '2b;color:' + t.color + '">L' + (s.lvl + 1) + ' ' + SKL[s.lvl][0] + '</span>';
+
+async function vSkill(el, g) {
+ el.innerHTML = LOADING; await ready; if (g !== gen) return;
+ if (!SD.length) { el.innerHTML = '<p class="msg err">Skill data did not load. Refresh the page.</p>'; return; }
+ const draw = () => {
+  const cfg = skCfg(), act = SD.filter(t => cfg.active.includes(t.id));
+  if (!act.length) { el.innerHTML = '<div class="box"><p class="muted" style="margin:0">No tracks are on. Pick some in <a href="#settings-skill" style="color:#ff8ac4">Settings › Skill</a>.</p></div>'; return; }
+  if (!skTrack || !act.find(t => t.id === skTrack)) skTrack = act[0].id;
+  const t = act.find(x => x.id === skTrack), s = skStats(t, cfg), q = skQ.trim().toLowerCase();
+  let h = '<div class="hyd wide"><div class="seg wrap" id="sktabs">' + act.map(x => '<button type="button" data-tr="' + x.id + '"' + (x.id === t.id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.name.replace(" Expert", "")) + '</button>').join("") + '</div>';
+  h += '<div class="box" style="border-top:3px solid ' + t.color + '"><div class="skhero"><div style="flex:none">' + skRing(s.pct, 104) + '</div><div style="min-width:0"><div class="row" style="margin:0"><b style="font:700 20px Outfit,sans-serif">' + esc(t.name) + '</b>' + skTag(t, s) + '</div><p class="muted">' + esc(t.desc) + '</p><p class="muted"><b>' + s.done + '</b> of ' + s.topics + ' topics · <b>' + s.cdone + '</b> of ' + s.courses + ' courses</p></div></div>';
+  h += '<div class="skph">' + s.phases.map((x, i) => '<i title="' + esc((i + 1) + ". " + x.p.name + " · " + x.pct + "%") + '" style="background:linear-gradient(90deg,' + t.color + ' ' + x.pct + '%,#2b2537 ' + x.pct + '%)"></i>').join("") + '</div>';
+  if (s.curP) {
+   h += '<p class="muted" style="margin-top:12px">Now: Phase ' + (t.phases.indexOf(s.curP.p) + 1) + ' of ' + t.phases.length + ' · ' + esc(s.curP.p.name) + '</p>';
+   if (s.next) { const i = s.next.tp.findIndex((_, j) => !cfg.done[skK(s.next.id, j)]); h += '<div class="lrow" style="margin-top:8px"><span><b>' + esc(s.next.id + " " + s.next.t) + '</b><br><small>Next topic: ' + esc(s.next.tp[i] || "") + '</small></span><button class="rm2 edit" type="button" data-nx="' + s.next.id + ':' + i + '">Done</button></div>'; }
+  } else h += '<p class="muted" style="margin-top:12px"><b>Track complete.</b> Well done.</p>';
+  h += '</div>';
+  h += '<div class="box"><div class="row" style="margin:0"><input id="sksq" type="search" placeholder="Search courses or topics" value="' + esc(skQ) + '" style="flex:1"><button type="button" class="out" id="skhide" style="margin:0" aria-pressed="' + skHide + '">' + (skHide ? "Show finished" : "Hide finished") + '</button></div></div>';
+  t.phases.forEach((p, pi) => {
+   const cs = p.courses.filter(c => skVis(c, cfg)); if (!cs.length) return;
+   const pst = s.phases.find(x => x.p === p), pk = t.id + ":" + pi;
+   const show = cs.filter(c => (!skHide || skCD(c, cfg) < c.tp.length) && (!q || (c.id + " " + c.t + " " + c.tp.join(" ")).toLowerCase().includes(q)));
+   if (!show.length) return;
+   const open = q ? true : (pk in skOpenP ? skOpenP[pk] : (s.curP && s.curP.p === p));
+   h += '<div class="box skphase"><button type="button" class="skhead" data-ph="' + pk + '" aria-expanded="' + !!open + '"><span><b>' + (pi + 1) + '. ' + esc(p.name) + '</b><small>' + pst.pcd + ' / ' + pst.pc + ' courses · ' + pst.pct + '%</small></span><span class="chev">' + (open ? "−" : "+") + '</span></button><div class="pbar" style="margin-top:8px"><i style="width:' + pst.pct + '%;background:' + t.color + '"></i></div>';
+   if (open) h += show.map(c => {
+    const d = skCD(c, cfg), all = d === c.tp.length, co = q ? true : !!skOpenC[c.id], foc = cfg.focus[t.id] === c.id;
+    return '<div class="skc' + (all ? " fin" : "") + '"><div class="skcrow"><input type="checkbox" data-c="' + c.id + '" aria-label="Mark ' + esc(c.t) + ' done"' + (all ? " checked" : "") + (d && !all ? ' data-part="1"' : "") + '><button type="button" class="skct" data-co="' + c.id + '" aria-expanded="' + co + '"><span><b>' + c.id + '</b> ' + esc(c.t) + (c.n ? ' <i class="newtag">NEW</i>' : "") + '</span><small>' + d + ' / ' + c.tp.length + ' topics</small></button><button type="button" class="star' + (foc ? " on" : "") + '" data-f="' + c.id + '" aria-pressed="' + foc + '" aria-label="Study this course next">' + (foc ? "★" : "☆") + '</button></div>' +
+     (co ? '<ul class="skt">' + c.tp.map((x, i) => '<li><label class="skl"><input type="checkbox" data-t="' + skK(c.id, i) + '"' + (cfg.done[skK(c.id, i)] ? " checked" : "") + '><span>' + esc(x) + (cfg.done[skK(c.id, i)] ? ' <small>' + cfg.done[skK(c.id, i)] + '</small>' : "") + '</span></label></li>').join("") + '</ul>' : "") + '</div>';
+   }).join("");
+   h += '</div>';
+  });
+  h += '<p class="msg" id="skmsg" role="status"></p></div>';
+  el.innerHTML = h;
+  el.querySelectorAll("input[data-part]").forEach(x => { x.indeterminate = true; });
+  if (skQ && $("sksq") && document.activeElement === document.body) { const e = $("sksq"); e.focus(); e.setSelectionRange(e.value.length, e.value.length); }
+ };
+ el.onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.tr) { skTrack = b.dataset.tr; skQ = ""; draw(); }
+  else if (b.dataset.ph) { const cfg = skCfg(), s = skStats(SD.find(x => x.id === skTrack), cfg), cur = b.dataset.ph in skOpenP ? skOpenP[b.dataset.ph] : (s.curP && skTrack + ":" + SD.find(x => x.id === skTrack).phases.indexOf(s.curP.p) === b.dataset.ph); skOpenP[b.dataset.ph] = !cur; draw(); }
+  else if (b.dataset.co) { skOpenC[b.dataset.co] = !skOpenC[b.dataset.co]; draw(); }
+  else if (b.dataset.f) { const cfg = skCfg(), f = Object.assign({}, cfg.focus); if (f[skTrack] === b.dataset.f) delete f[skTrack]; else f[skTrack] = b.dataset.f; skPut({ focus: f }); draw(); }
+  else if (b.dataset.nx) { skTick(b.dataset.nx, true); draw(); }
+  else if (b.id === "skhide") { skHide = !skHide; draw(); }
+ };
+ el.onchange = ev => {
+  const x = ev.target;
+  if (x.dataset.c) { skTickCourse(x.dataset.c, x.checked); draw(); }
+  else if (x.dataset.t) { skTick(x.dataset.t, x.checked); draw(); }
+ };
+ el.oninput = ev => { if (ev.target.id === "sksq") { skQ = ev.target.value; draw(); } };
+ draw();
+}
+
+function skDash() {
+ const cfg = skCfg(), act = SD.filter(t => cfg.active.includes(t.id));
+ let h = '<h2 class="sec dsec">Skill</h2>';
+ if (!SD.length || !act.length) return h + '<div class="box"><p class="muted" style="margin:0">No tracks are on. Pick some in <a href="#settings-skill" style="color:#ff8ac4">Settings › Skill</a>.</p></div>';
+ const st = act.map(t => ({ t, s: skStats(t, cfg) })), all = skAll(cfg);
+ const tt = st.reduce((n, x) => n + x.s.topics, 0), td = st.reduce((n, x) => n + x.s.done, 0), pct = tt ? Math.round(100 * td / tt) : 0;
+ const ws = wkStart(today()), wk = {}; all.forEach(x => { const w = wkStart(x.d); wk[w] = (wk[w] || 0) + 1; });
+ const weeks = Array.from({ length: 12 }, (_, i) => { const w = addD(ws, -7 * (11 - i)); return { w, n: wk[w] || 0 }; });
+ const thisWeek = wk[ws] || 0, streak = skStreak(all), mx = Math.max(cfg.weekGoal, ...weeks.map(x => x.n), 1), last28 = all.filter(x => dayDiff(today(), x.d) < 28).length, pace = last28 / 4;
+ h += '<div class="kpis">' + kpi("Overall", pct + "%", td + " of " + tt + " topics") + kpi("This week", thisWeek + " of " + cfg.weekGoal, thisWeek >= cfg.weekGoal ? "Goal reached" : "topics", thisWeek >= cfg.weekGoal ? 3 : 0) + kpi("Streak", streak + (streak === 1 ? " day" : " days"), "learning in a row") + kpi("Courses done", st.reduce((n, x) => n + x.s.cdone, 0), "of " + st.reduce((n, x) => n + x.s.courses, 0)) + '</div>';
+ h += st.map(({ t, s }) => {
+  const nx = SKL[s.lvl + 1], rem = s.topics - s.done, eta = pace > 0 && rem > 0 ? nice(addD(today(), Math.round(7 * rem / pace))) : null;
+  return '<div class="box" style="border-top:3px solid ' + t.color + '"><div class="row" style="margin:0"><b>' + esc(t.name) + '</b>' + skTag(t, s) + '</div><div class="pbar" style="margin-top:10px"><i style="width:' + s.pct.toFixed(1) + '%;background:' + t.color + '"></i></div>' +
+   '<p class="muted">' + s.done + ' of ' + s.topics + ' topics · ' + s.cdone + ' of ' + s.courses + ' courses' + (nx ? ' · ' + Math.max(0, Math.ceil(nx[1] * s.topics / 100 - s.done)) + ' topics to ' + nx[0] : '') + '</p>' +
+   (s.curP ? '<p class="muted">Now: Phase ' + (t.phases.indexOf(s.curP.p) + 1) + ' of ' + t.phases.length + ' · ' + esc(s.curP.p.name) + (s.next ? ' · ' + esc(s.next.id + " " + s.next.t) : '') + '</p>' : '<p class="muted"><b>Track complete.</b></p>') +
+   (eta ? '<p class="muted">At your pace: about ' + eta + '</p>' : '') +
+   '<div class="skph">' + s.phases.map((x, i) => '<i title="' + esc((i + 1) + ". " + x.p.name + " · " + x.pct + "%") + '" style="background:linear-gradient(90deg,' + t.color + ' ' + x.pct + '%,#2b2537 ' + x.pct + '%)"></i>').join("") + '</div></div>';
+ }).join("");
+ const goalY = 100 - Math.round(86 * cfg.weekGoal / mx);
+ h += '<div class="box"><b>Topics finished per week</b><svg viewBox="0 0 360 124" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Topics finished per week, last 12 weeks"><line x1="0" x2="360" y1="' + goalY + '" y2="' + goalY + '" stroke="#ff8ac4" stroke-dasharray="4 4"/>' +
+  weeks.map((x, i) => { const hh = Math.round(86 * x.n / mx), X = 8 + i * 29; return '<rect x="' + X + '" y="' + (100 - hh) + '" width="22" height="' + Math.max(hh, x.n ? 2 : 0) + '" rx="5" fill="' + (x.n >= cfg.weekGoal ? "#ff5fb0" : "#8a3fd0") + '"><title>Week of ' + x.w + ': ' + x.n + ' topics</title></rect><text x="' + (X + 11) + '" y="116" text-anchor="middle" fill="#a89fba" style="font-size:9px">' + x.w.slice(8) + '/' + x.w.slice(5, 7) + '</text>'; }).join("") + '</svg>' +
+  '<div class="legend"><span><i style="background:#ff5fb0"></i>Goal reached</span><span><i style="background:#8a3fd0"></i>Below goal</span><span><i class="dash"></i>' + cfg.weekGoal + ' a week</span></div></div>';
+ h += '<div class="box"><b>Recently finished</b>' + (all.length ? all.slice(0, 8).map(x => '<div class="lrow"><span><b>' + x.m.c.id + '</b> ' + esc(x.m.c.tp[x.i] || "") + '<br><small>' + esc(x.m.c.t) + ' · ' + nice(x.d) + '</small></span></div>').join("") : '<p class="muted">Nothing yet. Open <a href="#skill" style="color:#ff8ac4">Skill</a> and tick your first topic.</p>') + '</div>';
+ return h;
+}
+
+async function vSkSet(el, g) {
+ el.innerHTML = LOADING; await ready; if (g !== gen) return;
+ const cfg = skCfg();
+ el.innerHTML = '<form class="box setf" id="ks" novalidate><b>Tracks you are learning</b><div class="cats">' + SD.map(t => '<label class="cp"><input type="checkbox" name="act" value="' + t.id + '"' + (cfg.active.includes(t.id) ? " checked" : "") + '><span>' + esc(t.name) + '</span></label>').join("") + '</div>' +
+  '<label for="f-wk">Weekly goal (topics)</label><input id="f-wk" name="wk" type="number" inputmode="numeric" min="1" max="50" step="1" value="' + cfg.weekGoal + '">' +
+  '<label class="cp" style="margin-top:14px"><input type="checkbox" name="hn"' + (cfg.hideNew ? " checked" : "") + '><span>Hide the extra NEW courses</span></label>' +
+  '<p class="muted">Levels by progress: ' + SKL.map((l, i) => (i + 1) + " " + l[0] + " (" + l[1] + "%+)").join(", ") + '.</p>' +
+  '<button class="go" type="submit">Save</button><p class="msg" id="ksmsg" role="status"></p></form>' +
+  '<div class="box setf"><b>Your progress</b><p class="muted">Saved to your account. Download a backup or restore one.</p><div class="row" style="margin:12px 0 0"><button class="out" style="margin:0" type="button" id="skexp">Download progress</button><button class="out" style="margin:0" type="button" id="skimpb">Restore progress</button><input type="file" id="skimp" accept="application/json" class="hide"></div>' +
+  '<p class="muted" style="margin-top:16px">Start a track over:</p><div class="row" style="margin:6px 0 0">' + SD.map(t => '<button class="rm2" type="button" data-rs="' + t.id + '">Reset ' + esc(t.name.replace(" Expert", "")) + '</button>').join("") + '</div><p class="msg" id="ksmsg2" role="status"></p></div>';
+ const f = $("ks"), m = (txt, kind) => { $("ksmsg").textContent = txt; $("ksmsg").className = "msg" + (kind ? " " + kind : ""); }, m2 = (txt, kind) => { $("ksmsg2").textContent = txt; $("ksmsg2").className = "msg" + (kind ? " " + kind : ""); };
+ const persist = async () => { const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: SET, updated_at: new Date().toISOString() }); return error; };
+ f.onsubmit = async ev => {
+  ev.preventDefault();
+  const wk = Math.round(Number(f.elements.wk.value));
+  if (!f.elements.wk.value || !Number.isFinite(wk) || wk < 1 || wk > 50) return m("Weekly goal should be a number from 1 to 50.", "err");
+  const active = [...f.querySelectorAll("input[name=act]:checked")].map(x => x.value);
+  const btn = f.querySelector(".go"); btn.disabled = true; m("Saving…");
+  SET = Object.assign({}, SET, { skills: Object.assign(skCfg(), { active, weekGoal: wk, hideNew: f.elements.hn.checked }) });
+  const error = await persist(); btn.disabled = false;
+  if (error) return m("Could not save: " + error.message, "err");
+  m("Saved.", "ok");
+ };
+ $("skexp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(skCfg(), null, 1)], { type: "application/json" })); a.download = "skill-progress-" + today() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+ $("skimpb").onclick = () => $("skimp").click();
+ $("skimp").onchange = async ev => {
+  const file = ev.target.files[0]; if (!file) return;
+  try {
+   const j = JSON.parse(await file.text()); if (!j || typeof j.done !== "object" || Array.isArray(j.done)) throw new Error("bad");
+   const done = {}; Object.entries(j.done).forEach(([k, d]) => { if (skMap[k.split(":")[0]] && /^\d{4}-\d{2}-\d{2}$/.test(d)) done[k] = d; });
+   SET = Object.assign({}, SET, { skills: Object.assign(skCfg(), { done, focus: j.focus && typeof j.focus === "object" ? j.focus : {}, weekGoal: Number(j.weekGoal) > 0 ? Number(j.weekGoal) : skCfg().weekGoal }) });
+   const error = await persist(); m2(error ? "Could not save: " + error.message : "Restored " + Object.keys(done).length + " finished topics.", error ? "err" : "ok");
+  } catch (e) { m2("That file is not a progress backup.", "err"); }
+  ev.target.value = "";
+ };
+ el.querySelectorAll("[data-rs]").forEach(b => b.onclick = async () => {
+  const id = b.dataset.rs;
+  if (skArm !== id) { skArm = id; el.querySelectorAll("[data-rs]").forEach(x => { x.textContent = x.dataset.rs === id ? "Tap again to reset" : "Reset " + esc(SD.find(t => t.id === x.dataset.rs).name.replace(" Expert", "")); }); return; }
+  skArm = null; const t = SD.find(x => x.id === id), cfg2 = skCfg(), done = Object.assign({}, cfg2.done), focus = Object.assign({}, cfg2.focus);
+  t.phases.forEach(p => p.courses.forEach(c => c.tp.forEach((_, i) => { delete done[skK(c.id, i)]; }))); delete focus[id];
+  SET = Object.assign({}, SET, { skills: Object.assign(cfg2, { done, focus }) });
+  const error = await persist(); m2(error ? "Could not save: " + error.message : t.name + " progress cleared.", error ? "err" : "ok");
+  el.querySelectorAll("[data-rs]").forEach(x => { x.textContent = "Reset " + SD.find(y => y.id === x.dataset.rs).name.replace(" Expert", ""); });
+ });
+}
+
+const VIEWS = { skill: vSkill, skset: vSkSet, hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet, sp: vSpir, spset: vSpirSet, rx: vRelax, rxset: vRelaxSet, cfx: vCashAdd("expense"), cfi: vCashAdd("income"), cfl: vCashLib, cfh: vCashHist, cfset: vCashSet, cfcat: vCashCats, cflset: vCashLibSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
