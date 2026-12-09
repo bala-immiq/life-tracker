@@ -207,7 +207,7 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #221d2d;font-size:15px}
 .lrow:last-child{border-bottom:0}
 .lrow small{color:#a89fba;font-size:13px}
-.otag{margin-left:6px;padding:1px 8px;border:1px solid #ffb36b66;border-radius:999px;color:#ffb36b;font-size:11px;font-weight:800;vertical-align:1px}
+.otag{display:inline-block;white-space:nowrap;margin:2px 0 0 6px;padding:1px 8px;border:1px solid #ffb36b66;border-radius:999px;color:#ffb36b;font-size:11px;font-weight:800;vertical-align:1px}
 .rm2{flex:none;min-height:34px;padding:0 10px;border:1px solid #2b2537;border-radius:8px;background:transparent;color:#ff8a7a;font:700 13px "Nunito Sans",sans-serif;cursor:pointer}
 .rm2:disabled{opacity:.4}
 .nset{display:grid;grid-template-columns:auto minmax(0,1fr) 110px;align-items:center;gap:8px 12px;margin-top:12px}
@@ -219,6 +219,17 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .tip b{display:block}
 .tip span{color:#a89fba;font-size:14px}
 .up2{color:#7fe0a8}.down2{color:#ff8a7a}
+.chks{display:grid;gap:8px;max-width:280px;margin:14px auto 0;text-align:left}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px}
+.chk i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.chk.ok i{background:#c81d77;color:#fff}
+.chk.no{color:#ffb3a8}
+.chk.no i{background:#ff8a7a22;color:#ff8a7a;border:1px solid #ff8a7a}
+.concern{margin-top:14px;padding:12px 14px;border:1px solid #ff8a7a66;border-radius:14px;background:#ff8a7a14;text-align:left}
+.concern b{display:block;margin-bottom:4px;color:#ff8a7a}
+.concern span{display:block;padding:2px 0;font-size:14px}
+.sbtns{display:flex;gap:6px;flex:none}
+.rm2.edit{color:#ff8ac4}
 @media(max-width:480px){.cfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nrow{grid-template-columns:86px minmax(0,1fr) auto}.big2{font-size:30px}}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
@@ -313,7 +324,7 @@ const ROUTES = {
  health: { t: "Health", d: "Strong in body and mind.", kids: ["health-physical", "health-mental"] },
  "health-physical": { t: "Physical", d: "Water, cleanliness, movement and what you eat.", icon: "physical", kids: ["health-physical-hydration", "health-physical-hygiene", "health-physical-activity", "health-physical-intake"] },
  "health-mental": { t: "Mental", d: "Rest, reading, faith and a calm mind.", icon: "mental", kids: ["health-mental-sleep", "health-mental-reading", "health-mental-spiritual", "health-mental-relaxation"] },
- "health-mental-sleep": { t: "Sleep", d: "Bedtime, wake time and good rest.", icon: "sleep" },
+ "health-mental-sleep": { t: "Sleep", d: "Bedtime, wake time and good rest.", icon: "sleep", view: "slp" },
  "health-mental-reading": { t: "Reading Books", d: "Books and pages read.", icon: "reading" },
  "health-mental-spiritual": { t: "Spiritual", d: "Prayer, gratitude and inner peace.", icon: "spiritual" },
  "health-mental-relaxation": { t: "Relaxation", d: "Breathing, calm and unwinding.", icon: "relaxation" },
@@ -326,7 +337,8 @@ const ROUTES = {
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
  settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
- "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep"] },
+ "settings-health-sleep": { t: "Sleep", d: "Hours, bed time and wake time.", icon: "sleep", view: "slpset" },
  "settings-health-intake": { t: "Intake", d: "Nutrient targets, outside food and your own foods.", icon: "intake", view: "intset" },
  "settings-health-activity": { t: "Activity", d: "Exercises, daily targets and level-up steps.", icon: "activity", view: "actset" },
  "settings-health-hygiene": { t: "Hygiene", d: "Daily targets for brush, bath and motion.", icon: "hygiene", view: "hygset" },
@@ -360,6 +372,7 @@ async function loadSettings() {
  HS = Object.assign({}, DEF, SET.hydration || {});
  HG = Object.assign({}, HDEF, SET.hygiene || {});
  IN = mkIN(SET.intake);
+ SL = Object.assign({}, SDEF, SET.sleep || {});
 }
 const metOf = c => HITEMS.filter(i => (c[i.k] || 0) >= HG[i.k]).length;
 
@@ -596,7 +609,7 @@ async function vActSet(el, g) {
  render();
 }
 
-function abars(list, range, W, U) {
+function abars(list, range, W, U, cap) {
  const H = 220, L = 46, B = 26, T = 12, Rp = 6;
  const tmax = Math.max(0, ...list.map(x => x.t || 0)), top = Math.max(1, tmax, ...list.map(x => x.v)) * 1.1;
  const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - Rp) / list.length;
@@ -608,7 +621,7 @@ function abars(list, range, W, U) {
  let path = "", pt = null;
  list.forEach((x, i) => {
   const x0 = L + i * bw, w = bw * (range === 7 ? 0.56 : 0.66), bx = x0 + (bw - w) / 2;
-  if (x.v > 0) s += '<rect x="' + bx.toFixed(1) + '" y="' + y(x.v).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (y(0) - y(x.v)).toFixed(1) + '" rx="' + Math.min(6, w / 2).toFixed(1) + '" fill="' + (x.t == null ? "#4a4258" : x.v >= x.t ? "#ff5fb0" : "#8a3fd0") + '"><title>' + x.d + ': ' + num(x.v) + ' ' + U + (x.t != null ? ' of ' + num(x.t) : '') + '</title></rect>';
+  if (x.v > 0) s += '<rect x="' + bx.toFixed(1) + '" y="' + y(x.v).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (y(0) - y(x.v)).toFixed(1) + '" rx="' + Math.min(6, w / 2).toFixed(1) + '" fill="' + (cap != null && x.v > cap ? "#ff8a7a" : x.t == null ? "#4a4258" : x.v >= x.t ? "#ff5fb0" : "#8a3fd0") + '"><title>' + x.d + ': ' + num(x.v) + ' ' + U + (x.t != null ? ' of ' + num(x.t) : '') + '</title></rect>';
   if (x.t != null) path += (pt != null ? "L" : "M") + x0.toFixed(1) + "," + y(x.t).toFixed(1) + "L" + (x0 + bw).toFixed(1) + "," + y(x.t).toFixed(1);
   pt = x.t;
   const dt = new Date(x.d + "T12:00:00");
@@ -930,6 +943,138 @@ async function vIntSet(el, g) {
  };
  render();
 }
+const SDEF = { min: 7, max: 9, bed: "23:00", wake: "07:00" };
+let SL = Object.assign({}, SDEF);
+const tmin = t => { const p = String(t).slice(0, 5).split(":"); return Number(p[0]) * 60 + Number(p[1]); };
+const bedN = t => { const m = tmin(t); return m < 720 ? m + 1440 : m; };
+const durMin = (b, w) => { let d = tmin(w) - tmin(b); if (d <= 0) d += 1440; return d; };
+const hm = m => { m = Math.round(m); return Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m"; };
+const clock = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; let h = Math.floor(m / 60); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m % 60).padStart(2, "0") + " " + ap; };
+const SFILL = ["#ff8a7a", "#8a3fd0", "#c81d77", "#ff5fb0"];
+function sEval(r) {
+ const d = durMin(r.bed_at, r.wake_at), short = d < SL.min * 60, over = d > SL.max * 60;
+ const lateBed = bedN(r.bed_at) > bedN(SL.bed), lateWake = tmin(r.wake_at) > tmin(SL.wake);
+ const met = [!short && !over, !lateBed, !lateWake].filter(Boolean).length;
+ const flags = [];
+ if (short) flags.push("Short sleep");
+ if (over) flags.push("Overslept");
+ if (lateBed) flags.push("Slept late");
+ if (lateWake) flags.push("Woke up late");
+ return { d, short, over, lateBed, lateWake, met, flags };
+}
+const dayName = d => d === today() ? "Today" : d === daysAgo(1) ? "Yesterday" : nice(d);
+
+async function vSleep(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ const { data, error } = await sb.from("sleep_logs").select("id,day,bed_at,wake_at").gte("day", daysAgo(13)).order("day", { ascending: false });
+ if (g !== gen) return;
+ if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
+ const rows = data || [];
+ let sel = today(), msg = ["", ""];
+ const find = d => rows.find(r => r.day === d);
+ const draw = () => {
+  const cur = find(sel), ev = cur ? sEval(cur) : null;
+  const chk = (ok, t) => '<div class="chk ' + (ok ? 'ok' : 'no') + '"><i>' + (ok ? '✓' : '!') + '</i>' + t + '</div>';
+  let res = '<div class="box center"><p class="muted" style="margin:0">Add last night\'s sleep to see how it went.</p></div>';
+  if (ev) {
+   const notes = [];
+   if (ev.over) notes.push('Overslept: ' + hm(ev.d) + ' is more than ' + SL.max + ' hours.');
+   if (ev.short) notes.push('Short sleep: ' + hm(ev.d) + ' is less than ' + SL.min + ' hours.');
+   if (ev.lateBed) notes.push('Slept late: went to bed at ' + clock(tmin(cur.bed_at)) + ', after ' + clock(tmin(SL.bed)) + '.');
+   if (ev.lateWake) notes.push('Woke up late: got up at ' + clock(tmin(cur.wake_at)) + ', after ' + clock(tmin(SL.wake)) + '.');
+   res = '<div class="box center"><p class="muted" style="margin:0">' + dayName(sel) + '</p><span class="status st-' + ev.met + '">' + LV[ev.met] + '</span><p class="big2">' + hm(ev.d) + '</p><p class="muted">' + clock(tmin(cur.bed_at)) + ' → ' + clock(tmin(cur.wake_at)) + '</p>' +
+    '<div class="chks">' + chk(!ev.short && !ev.over, 'Slept ' + SL.min + '–' + SL.max + ' hours') + chk(!ev.lateBed, 'In bed by ' + clock(tmin(SL.bed))) + chk(!ev.lateWake, 'Up by ' + clock(tmin(SL.wake))) + '</div>' +
+    (notes.length ? '<div class="concern"><b>Needs attention</b>' + notes.map(n => '<span>' + esc(n) + '</span>').join("") + '</div>' : '<p class="muted"><span class="up2">A good night. Well done!</span></p>') + '</div>';
+  }
+  el.innerHTML = '<div class="hyd">' + res +
+   '<form class="box" id="sf" novalidate><b class="exn">' + (cur ? 'Change this night' : 'Log a night') + '</b><label for="sday">Morning you woke up</label><input id="sday" name="day" type="date" max="' + today() + '" value="' + sel + '">' +
+   '<div class="grid2"><div><label for="sbed">Went to bed</label><input id="sbed" name="bed" type="time" value="' + (cur ? String(cur.bed_at).slice(0, 5) : '') + '"></div><div><label for="swake">Woke up</label><input id="swake" name="wake" type="time" value="' + (cur ? String(cur.wake_at).slice(0, 5) : '') + '"></div></div>' +
+   '<p class="muted" id="sprev"></p><button class="go" type="submit">' + (cur ? 'Save changes' : 'Save') + '</button><p class="msg ' + msg[1] + '" role="status">' + esc(msg[0]) + '</p></form>' +
+   '<div class="box"><b>Last 14 nights</b>' + (rows.length ? rows.map(r => { const e = sEval(r); return '<div class="lrow"><span><b>' + dayName(r.day) + '</b> · ' + hm(e.d) + '<br><small>' + clock(tmin(r.bed_at)) + ' → ' + clock(tmin(r.wake_at)) + '</small>' + (e.flags.length ? '<br>' + e.flags.map(f => '<span class="otag">' + f + '</span>').join("") : '') + '</span><span class="sbtns"><button class="rm2 edit" type="button" data-ed="' + r.day + '">Edit</button><button class="rm2" type="button" data-del="' + r.id + '">Delete</button></span></div>'; }).join("") : '<p class="muted">No nights logged yet.</p>') + '</div>' +
+   '<p class="muted"><a class="link" href="#settings-health-sleep">Change sleep hours and times</a></p></div>';
+  const f = $("sf"), prev = () => {
+   const b = f.elements.bed.value, w = f.elements.wake.value;
+   $("sprev").textContent = b && w ? "That is " + hm(durMin(b, w)) + " of sleep." : "";
+  };
+  prev();
+  f.elements.bed.oninput = f.elements.wake.oninput = prev;
+  f.elements.day.onchange = () => { const v = f.elements.day.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { sel = v; msg = ["", ""]; draw(); } };
+  f.onsubmit = async ev => {
+   ev.preventDefault();
+   const day = f.elements.day.value, bed = f.elements.bed.value, wake = f.elements.wake.value;
+   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today()) { msg = ["Pick the morning you woke up (today or earlier).", "err"]; return draw(); }
+   if (!bed || !wake) { msg = ["Enter both times.", "err"]; return draw(); }
+   if (bed === wake) { msg = ["Bed time and wake time can't be the same.", "err"]; return draw(); }
+   if (durMin(bed, wake) > 16 * 60) { msg = ["That is more than 16 hours. Check the AM and PM.", "err"]; return draw(); }
+   f.querySelector(".go").disabled = true;
+   const r = await sb.from("sleep_logs").upsert({ user_id: uid, day, bed_at: bed, wake_at: wake, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" }).select("id,day,bed_at,wake_at").single();
+   if (g !== gen) return;
+   if (r.error) { msg = ["Not saved: " + r.error.message, "err"]; return draw(); }
+   const i = rows.findIndex(x => x.day === day);
+   if (i >= 0) rows[i] = r.data; else { rows.push(r.data); rows.sort((a, b) => a.day < b.day ? 1 : -1); }
+   sel = day; msg = ["Saved.", "ok"]; draw();
+  };
+  el.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { sel = b.dataset.ed; msg = ["", ""]; draw(); scrollTo({ top: 0, behavior: "smooth" }); });
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+   b.disabled = true;
+   const r = await sb.from("sleep_logs").delete().eq("id", +b.dataset.del);
+   if (g !== gen) return;
+   if (r.error) { msg = ["Could not delete: " + r.error.message, "err"]; return draw(); }
+   const i = rows.findIndex(x => x.id === +b.dataset.del); if (i >= 0) rows.splice(i, 1);
+   msg = ["Deleted.", "ok"]; draw();
+  });
+ };
+ draw();
+}
+
+function swin(list, range, W) {
+ const logged = list.filter(x => x.r);
+ const beds = logged.map(x => bedN(x.r.bed_at)), wakes = logged.map(x => bedN(x.r.bed_at) + sEval(x.r).d);
+ const lo = Math.floor(Math.min(1260, bedN(SL.bed) - 60, ...beds) / 120) * 120, hi = Math.ceil(Math.max(1440 + 600, tmin(SL.wake) + 1440 + 60, ...wakes) / 120) * 120;
+ const H = 260, L = 58, B = 26, T = 10, Rp = 6, y = m => T + (H - T - B) * (m - lo) / (hi - lo), bw = (W - L - Rp) / list.length;
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bed time and wake time, last ' + range + ' nights">';
+ for (let m = lo; m <= hi; m += 120) s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + y(m).toFixed(1) + '" y2="' + y(m).toFixed(1) + '" stroke="#2b2537"/><text x="' + (L - 6) + '" y="' + (y(m) + 4).toFixed(1) + '" text-anchor="end" fill="#a89fba" font-size="12">' + clock(m).replace(":00", "") + '</text>';
+ [[bedN(SL.bed), "Bed by"], [tmin(SL.wake) + 1440, "Up by"]].forEach(a => { s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + y(a[0]).toFixed(1) + '" y2="' + y(a[0]).toFixed(1) + '" stroke="#ff8ac4" stroke-width="1.5" stroke-dasharray="5 4"/>'; });
+ list.forEach((x, i) => {
+  const w = bw * (range === 7 ? 0.5 : 0.66), bx = L + i * bw + (bw - w) / 2;
+  if (x.r) {
+   const e = sEval(x.r), a = bedN(x.r.bed_at), b = a + e.d;
+   s += '<rect x="' + bx.toFixed(1) + '" y="' + y(a).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (y(b) - y(a)).toFixed(1) + '" rx="' + Math.min(6, w / 2).toFixed(1) + '" fill="' + SFILL[e.met] + '"><title>' + x.d + ': ' + clock(a) + ' to ' + clock(b) + ', ' + hm(e.d) + (e.flags.length ? ' (' + e.flags.join(", ") + ')' : '') + '</title></rect>';
+  }
+  const dt = new Date(x.d + "T12:00:00");
+  if (range === 7 || i % 5 === 4) s += '<text x="' + (bx + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (range === 7 ? dt.toLocaleDateString("en-IN", { weekday: "short" }) : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
+ });
+ return '<div class="chart">' + s + '</svg></div>';
+}
+
+function fldT(k, label, val) { return '<label for="f-' + k + '">' + label + '</label><input id="f-' + k + '" name="' + k + '" type="time" value="' + val + '">'; }
+async function vSleepSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ if (g !== gen) return;
+ el.innerHTML = '<form class="box setf" id="ss" novalidate>' +
+  '<div class="grid2"><div>' + fld("min", "Sleep at least (hours)", SL.min) + '</div><div>' + fld("max", "Flag if more than (hours)", SL.max) + '</div><div>' + fldT("bed", "In bed by", SL.bed) + '</div><div>' + fldT("wake", "Wake up by", SL.wake) + '</div></div>' +
+  '<p class="muted">Going to bed after "In bed by" shows as Slept late. Waking after "Wake up by" shows as Woke up late.</p>' +
+  '<button class="go" type="submit">Save</button><button class="link" id="ssreset" type="button">Fill in defaults (7, 9, 11:00 PM, 7:00 AM)</button><p class="msg" id="ssmsg" role="status"></p></form>';
+ const f = $("ss"), m = (txt, kind) => { $("ssmsg").textContent = txt; $("ssmsg").className = "msg" + (kind ? " " + kind : ""); };
+ f.elements.min.step = f.elements.max.step = "0.5"; f.elements.min.inputMode = f.elements.max.inputMode = "decimal";
+ $("ssreset").onclick = () => { ["min", "max", "bed", "wake"].forEach(k => { f.elements[k].value = SDEF[k]; }); m("Defaults filled in. Tap Save to keep them."); };
+ f.onsubmit = async ev => {
+  ev.preventDefault();
+  const v = { min: Number(f.elements.min.value), max: Number(f.elements.max.value), bed: f.elements.bed.value, wake: f.elements.wake.value };
+  if (!(v.min >= 3 && v.min <= 12)) return m("Sleep at least should be between 3 and 12 hours.", "err");
+  if (!(v.max > v.min && v.max <= 16)) return m("The flag limit must be more than the minimum, up to 16 hours.", "err");
+  if (!/^\d{2}:\d{2}$/.test(v.bed) || !/^\d{2}:\d{2}$/.test(v.wake)) return m("Enter both times.", "err");
+  v.min = Math.round(v.min * 2) / 2; v.max = Math.round(v.max * 2) / 2;
+  const btn = f.querySelector(".go"); btn.disabled = true; m("Saving…");
+  const next = Object.assign({}, SET, { sleep: v });
+  const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+  btn.disabled = false;
+  if (error) return m("Could not save: " + error.message, "err");
+  SET = next; SL = Object.assign({}, SDEF, v); m("Saved.", "ok");
+ };
+}
 function grid(list, range, W) {
  const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hygiene per day, last ' + range + ' days">';
@@ -1014,9 +1159,9 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const [ra, rb, actErr, rc, rd] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29))]);
+ const [ra, rb, actErr, rc, rd, re] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29))]);
  if (g !== gen) return;
- const error = ra.error || rb.error || actErr || rc.error || rd.error, data = ra.data;
+ const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
  const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
  const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
@@ -1051,6 +1196,15 @@ async function vDash(el, g) {
  const outAll = w1.reduce((s, d) => s + iDay[d].all, 0), outPct = outAll ? w1.reduce((s, d) => s + iDay[d].out, 0) / outAll * 100 : 0;
  const lows = shI.filter(x => w1.length && ((x.type === "min" && a7[x.k] < 0.7 * IN.tg[x.k]) || (x.type === "max" && a7[x.k] > IN.tg[x.k]) || (x.type === "range" && (a7[x.k] < 0.75 * IN.tg[x.k] || a7[x.k] > 1.15 * IN.tg[x.k]))));
  let iMode = "kcal", iRange = 7;
+ const sBy = {}; (re.data || []).forEach(x => { sBy[x.day] = x; });
+ const sList = hy.map(x => ({ d: x.d, r: sBy[x.d] || null }));
+ const sLast = sList.slice().reverse().find(x => x.r), sLe = sLast ? sEval(sLast.r) : null;
+ const s7 = sList.slice(-7).filter(x => x.r), s7e = s7.map(x => sEval(x.r));
+ const sAvg = s7e.length ? s7e.reduce((a, e) => a + e.d, 0) / s7e.length : 0;
+ const avgBed = s7.length ? s7.reduce((a, x) => a + bedN(x.r.bed_at), 0) / s7.length : 0, avgWake = s7.length ? s7.reduce((a, x) => a + bedN(x.r.bed_at) + sEval(x.r).d, 0) / s7.length : 0;
+ const sCnt = k => s7e.filter(e => e[k]).length, sConc = s7e.filter(e => e.flags.length).length;
+ let sStreak = 0; for (let i = sList[29].r && sEval(sList[29].r).met === 3 ? 29 : 28; i >= 0 && sList[i].r && sEval(sList[i].r).met === 3; i--) sStreak++;
+ let rangeS = 7;
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -1091,6 +1245,16 @@ async function vDash(el, g) {
    '<div class="box"><b>Your improvement</b><p class="big2">' + (w2.length ? m2.toFixed(1) + ' → ' : '') + m1.toFixed(1) + ' <small>nutrients on target per day</small></p><p class="muted">' + (!w1.length ? 'Log your food to see this.' : !w2.length ? 'This week. Next week you will see last week next to it.' : m1 > m2 ? '<span class="up2">▲ Better than last week.</span>' : m1 < m2 ? '<span class="down2">▼ Lower than last week.</span>' : 'Same as last week.') + '</p></div>' +
    '<div class="box"><b>Nutrients, 7-day average</b>' + (w1.length ? shI.slice().sort((a, b) => (a.type === "max" ? 9 : a7[a.k] / IN.tg[a.k]) - (b.type === "max" ? 9 : a7[b.k] / IN.tg[b.k])).map(x => nrow(x, a7[x.k])).join("") + NLEG : '<p class="muted">Nothing logged in the last 7 days.</p>') + '</div>' +
    (w1.length ? '<div class="box"><b>Focus this week</b>' + (lows.length ? lows.sort((a, b) => (a.type === "max" ? -1 : a7[a.k] / IN.tg[a.k]) - (b.type === "max" ? -1 : a7[b.k] / IN.tg[b.k])).slice(0, 5).map(x => '<div class="tip"><b>' + x.t + ': ' + (x.type === "max" || (x.type === "range" && a7[x.k] > IN.tg[x.k]) ? 'too high' : 'low') + ', ' + Math.round(a7[x.k] / IN.tg[x.k] * 100) + '% of target</b><span>' + TIPS[x.k] + '</span></div>').join("") : '<p class="muted">No big gaps this week. Keep it up!</p>') + '</div>' : '');
+  const sW = Math.max(280, Math.min(900, el.clientWidth - 42)), sAny = sList.some(x => x.r);
+  el.innerHTML += '<h2 class="sec dsec">Sleep</h2><div class="kpis">' +
+   kpi("Last night", sLe ? hm(sLe.d) : "–", sLe ? LV[sLe.met] + (sLast.d !== td ? " · " + dayName(sLast.d) : "") : "nothing logged yet", sLe ? sLe.met : 0) +
+   kpi("7-day average", s7.length ? hm(sAvg) : "–", s7.length ? s7.length + (s7.length === 1 ? " night" : " nights") + " logged" : "per night") +
+   kpi("Usual times", s7.length ? clock(avgBed) + " → " + clock(avgWake) : "–", "bed → wake, 7 days") +
+   kpi("Concerns", sConc + (sConc === 1 ? " night" : " nights"), s7.length ? ([sCnt("lateWake") ? sCnt("lateWake") + " woke late" : "", sCnt("lateBed") ? sCnt("lateBed") + " slept late" : "", sCnt("over") ? sCnt("over") + " overslept" : "", sCnt("short") ? sCnt("short") + " short" : ""].filter(Boolean).join(", ") || "none this week") : "last 7 days") + '</div>' +
+   '<div class="box"><div class="row"><b>Bed time to wake time</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-sr="' + n + '"' + (rangeS === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+   (sAny ? swin(sList.slice(-rangeS), rangeS, sW) + '<div class="legend">' + LV.map((n, i) => '<span><i style="background:' + SFILL[i] + '"></i>' + n + '</span>').slice().reverse().join("") + '<span><i class="dash"></i>Bed by / Up by</span></div>' : '<p class="muted">No nights logged yet. Open <a href="#health-mental-sleep" style="color:#ff8ac4">Sleep</a> to add one.</p>') + '</div>' +
+   (sAny ? '<div class="box"><div class="row"><b>Hours slept</b><span class="muted" style="margin:0">Streak: ' + sStreak + (sStreak === 1 ? ' good night' : ' good nights') + '</span></div>' + abars(sList.slice(-rangeS).map(x => ({ d: x.d, v: x.r ? Math.round(sEval(x.r).d / 6) / 10 : 0, t: x.r ? SL.min : null })), rangeS, sW, "h", SL.max) + '<div class="legend"><span><i style="background:#ff5fb0"></i>' + SL.min + '–' + SL.max + 'h</span><span><i style="background:#8a3fd0"></i>Less</span><span><i style="background:#ff8a7a"></i>Over ' + SL.max + 'h</span><span><i class="dash"></i>' + SL.min + ' hours</span></div></div>' : '');
+  el.querySelectorAll(".seg button[data-sr]").forEach(b => b.onclick = () => { rangeS = +b.dataset.sr; draw(); });
   el.querySelectorAll(".seg button[data-im]").forEach(b => b.onclick = () => { iMode = b.dataset.im; draw(); });
   el.querySelectorAll(".seg button[data-ir]").forEach(b => b.onclick = () => { iRange = +b.dataset.ir; draw(); });
   el.querySelectorAll(".seg button[data-x]").forEach(b => b.onclick = () => { selA = +b.dataset.x; draw(); });
@@ -1151,7 +1315,7 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet };
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
