@@ -45,7 +45,7 @@ body.in{display:block;padding:0}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;border-bottom:1px solid #2b2537}
 .topbar b{font:700 22px Outfit,sans-serif}
 .topbar .out{margin:0}
-.content{padding:24px 16px calc(96px + env(safe-area-inset-bottom,0px));display:grid;place-items:center;min-height:calc(100vh - 70px)}
+.content{padding:24px 16px calc(96px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;min-height:calc(100vh - 70px)}
 .content .soon h1{font-size:clamp(40px,10vw,76px)}
 .content .icon{width:64px;height:64px;margin:0 auto;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#c81d77,#6710c2)}
 .content .icon svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -62,6 +62,23 @@ body.in{display:block;padding:0}
 .topbar{display:none}
 .content{padding:40px;min-height:100vh}
 }
+.page{width:100%;max-width:960px;align-self:start}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#a89fba;margin-bottom:10px}
+.crumbs a{color:#ff8ac4;text-decoration:none;font-weight:700}
+.crumbs span.sep{opacity:.5}
+.page h1{font-size:clamp(32px,6vw,44px);margin:0 0 6px}
+.page .lead{margin:0 0 22px;color:#a89fba}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:10px;min-height:150px;padding:20px;border-radius:20px;background:#14111c;border:1px solid #2b2537;color:#f4effa;text-decoration:none;transition:border-color .2s,transform .2s}
+.tile:hover{border-color:#c81d77;transform:translateY(-2px)}
+.tile .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#c81d77,#6710c2)}
+.tile .ic svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font:700 22px Outfit,sans-serif}
+.tile span{color:#a89fba;font-size:14px}
+.tile i.go2{margin-top:auto;font-style:normal;font-weight:800;font-size:14px;color:#ff8ac4}
+@media(max-width:420px){.tiles{gap:10px}.tile{padding:16px;min-height:140px}.tile b{font-size:19px}}
+.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;color:#f4effa;text-decoration:none;font-weight:800;font-size:14px;border:1.5px solid #2b2537;border-radius:10px;padding:6px 12px}
+.back:hover{border-color:#c81d77}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 </style>
@@ -95,7 +112,7 @@ body.in{display:block;padding:0}
 </nav>
 <div class="main">
  <header class="topbar"><b class="grad">Life Tracker</b><button class="out" id="signout2" type="button">Sign out</button></header>
- <section class="content"><div class="soon"><div class="icon"><svg viewBox="0 0 24 24" id="picon"></svg></div><h2 id="ptitle">Health</h2><h1 class="grad">Coming soon</h1><p id="pdesc"></p><div class="bar"><i></i></div></div></section>
+ <section class="content" id="view"></section>
 </div>
 </div>
 
@@ -116,14 +133,45 @@ function setMode(m) {
  $("forgot").classList.toggle("hide", m !== "in");
  say("");
 }
-const PAGES = { health: ["Health", "Physical and mental strength, food, sleep and daily habits."], wealth: ["Wealth", "Spending, savings, debt and building wealth."], skill: ["Skill", "Hard skills and soft skills on the way to spatial computing."], relationship: ["Relationship", "Time, care and memories with the people who matter."] };
-const ICONS = {};
-document.querySelectorAll(".side a").forEach(a => ICONS[a.dataset.page] = a.querySelector("svg").innerHTML);
+const IC = {
+ health: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+ wealth: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12.5h2M2 10h20"/>',
+ skill: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+ relationship: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15 14.5c3 0 6.5 1.6 6.5 5"/>',
+ physical: '<circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v6M7 12l3-4 4 2 3 3M14 10l-2 5"/>',
+ mental: '<path d="M9 3a4 4 0 0 0-4 4 3 3 0 0 0-2 5 3 3 0 0 0 2 5 4 4 0 0 0 7 1V5a3 3 0 0 0-3-2zM15 3a4 4 0 0 1 4 4 3 3 0 0 1 2 5 3 3 0 0 1-2 5 4 4 0 0 1-7 1"/>',
+ hydration: '<path d="M12 2.7S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.7 12 2.7z"/>',
+ hygiene: '<path d="M7 21h10M9 21V11h6v10M10 11V7a2 2 0 0 1 4 0v4M8 4l1 1M16 4l-1 1M12 2v1"/>',
+ activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ intake: '<path d="M3 11h18a9 9 0 0 1-18 0zM7 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4M17 7c0-2 2-2 2-4"/>'};
+const ROUTES = {
+ health: { t: "Health", d: "Strong in body and mind.", kids: ["health-physical", "health-mental"] },
+ "health-physical": { t: "Physical", d: "Water, cleanliness, movement and what you eat.", icon: "physical", kids: ["health-physical-hydration", "health-physical-hygiene", "health-physical-activity", "health-physical-intake"] },
+ "health-mental": { t: "Mental", d: "Calm, focus and a strong mind.", icon: "mental" },
+ "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration" },
+ "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene" },
+ "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity" },
+ "health-physical-intake": { t: "Intake", d: "Food and nutrition.", icon: "intake" },
+ wealth: { t: "Wealth", d: "Spending, savings, debt and building wealth." },
+ skill: { t: "Skill", d: "Hard skills and soft skills on the way to spatial computing." },
+ relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." }};
+const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
- let k = location.hash.slice(1); if (!PAGES[k]) k = "health";
- document.querySelectorAll(".side a").forEach(a => { const on = a.dataset.page === k; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
- $("ptitle").textContent = PAGES[k][0]; $("pdesc").textContent = PAGES[k][1]; $("picon").innerHTML = ICONS[k];
- document.title = PAGES[k][0] + " · Life Tracker";
+ let k = location.hash.slice(1); if (!ROUTES[k]) k = "health";
+ const r = ROUTES[k], top = k.split("-")[0], parts = k.split("-");
+ document.querySelectorAll(".side a").forEach(a => { const on = a.dataset.page === top; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+ const chain = parts.map((_, i) => parts.slice(0, i + 1).join("-"));
+ const crumbs = chain.length > 1 ? '<nav class="crumbs" aria-label="Breadcrumb">' + chain.map((c, i) => i < chain.length - 1 ? '<a href="#' + c + '">' + ROUTES[c].t + '</a><span class="sep">›</span>' : '<span>' + ROUTES[c].t + '</span>').join("") + '</nav>' : "";
+ const back = chain.length > 1 ? '<a class="back" href="#' + chain[chain.length - 2] + '">‹ Back</a>' : "";
+ let body;
+ if (r.kids) {
+  body = '<div class="page">' + back + crumbs + '<h1 class="grad">' + r.t + '</h1><p class="lead">' + r.d + '</p><div class="tiles">' + r.kids.map(c => { const x = ROUTES[c]; return '<a class="tile" href="#' + c + '"><span class="ic">' + svg(x.icon) + '</span><b>' + x.t + '</b><span>' + x.d + '</span><i class="go2">Open ›</i></a>'; }).join("") + '</div></div>';
+ } else {
+  body = '<div class="page" style="text-align:center">' + (back ? '<div style="text-align:left">' + back + crumbs + '</div>' : "") + '<div class="soon" style="margin:40px auto 0"><div class="icon">' + svg(r.icon || top) + '</div><h2>' + r.t + '</h2><h1 class="grad">Coming soon</h1><p>' + r.d + '</p><div class="bar"><i></i></div></div></div>';
+ }
+ $("view").innerHTML = body;
+ document.title = r.t + " · Life Tracker";
+ scrollTo(0, 0);
 }
 addEventListener("hashchange", page);
 function show(session) {
