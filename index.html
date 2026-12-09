@@ -230,6 +230,15 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .concern span{display:block;padding:2px 0;font-size:14px}
 .sbtns{display:flex;gap:6px;flex:none}
 .rm2.edit{color:#ff8ac4}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tgrid div{padding:12px;border-radius:14px;background:#1e1929}
+.tgrid span{display:block;color:#a89fba;font-size:13px}
+.tgrid b{font:700 22px Outfit,sans-serif}
+.cbx{display:flex;align-items:center;gap:10px;margin-top:16px}
+.cbx input{width:20px;height:20px;min-height:0;margin:0;accent-color:#c81d77}
+.bk{padding:10px 0;border-bottom:1px solid #221d2d}
+.bk .pbar{margin-top:8px}
+@media(max-width:420px){.tgrid b{font-size:18px}}
 @media(max-width:480px){.cfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nrow{grid-template-columns:86px minmax(0,1fr) auto}.big2{font-size:30px}}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
@@ -325,7 +334,7 @@ const ROUTES = {
  "health-physical": { t: "Physical", d: "Water, cleanliness, movement and what you eat.", icon: "physical", kids: ["health-physical-hydration", "health-physical-hygiene", "health-physical-activity", "health-physical-intake"] },
  "health-mental": { t: "Mental", d: "Rest, reading, faith and a calm mind.", icon: "mental", kids: ["health-mental-sleep", "health-mental-reading", "health-mental-spiritual", "health-mental-relaxation"] },
  "health-mental-sleep": { t: "Sleep", d: "Bedtime, wake time and good rest.", icon: "sleep", view: "slp" },
- "health-mental-reading": { t: "Reading Books", d: "Books and pages read.", icon: "reading" },
+ "health-mental-reading": { t: "Reading Books", d: "Books and pages read.", icon: "reading", view: "rd" },
  "health-mental-spiritual": { t: "Spiritual", d: "Prayer, gratitude and inner peace.", icon: "spiritual" },
  "health-mental-relaxation": { t: "Relaxation", d: "Breathing, calm and unwinding.", icon: "relaxation" },
  "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration", view: "hyd" },
@@ -337,7 +346,8 @@ const ROUTES = {
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
  settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
- "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep", "settings-health-reading"] },
+ "settings-health-reading": { t: "Reading", d: "Daily goal and your book details.", icon: "reading", view: "rdset" },
  "settings-health-sleep": { t: "Sleep", d: "Hours, bed time and wake time.", icon: "sleep", view: "slpset" },
  "settings-health-intake": { t: "Intake", d: "Nutrient targets, outside food and your own foods.", icon: "intake", view: "intset" },
  "settings-health-activity": { t: "Activity", d: "Exercises, daily targets and level-up steps.", icon: "activity", view: "actset" },
@@ -373,6 +383,7 @@ async function loadSettings() {
  HG = Object.assign({}, HDEF, SET.hygiene || {});
  IN = mkIN(SET.intake);
  SL = Object.assign({}, SDEF, SET.sleep || {});
+ RD = Object.assign({}, RDEF, SET.reading || {});
 }
 const metOf = c => HITEMS.filter(i => (c[i.k] || 0) >= HG[i.k]).length;
 
@@ -576,7 +587,7 @@ async function vActSet(el, g) {
    ev.preventDefault();
    const e = EX.find(x => x.id === +f.dataset.x), fut = e.tg.length && e.tg[0].d > today(), on = fut || tOn(e, today()) != null;
    const s = valid(f.elements.s.value, 0), t = valid(f.elements.t.value, 0);
-   if (s == null || (on && t == null)) { notes[e.id] = ["Enter numbers above 0.", "err"]; return render(); }
+   if (s == null || (on && t == null)) return fmsg(f, "Enter numbers above 0.", "err");
    f.querySelector(".go").disabled = true;
    run(e.id, "Saved.", async () => {
     if (s !== e.step) { const r = await sb.from("exercises").update({ level_step: s }).eq("id", e.id); if (r.error) throw r.error; }
@@ -586,7 +597,7 @@ async function vActSet(el, g) {
   el.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => { b.disabled = true; const e = EX.find(x => x.id === +b.dataset.stop); run(e.id, "Stopped from today. Your history is kept.", () => setTarget(e, null)); });
   el.querySelectorAll("[data-resume]").forEach(b => b.onclick = () => {
    const e = EX.find(x => x.id === +b.dataset.resume), t = valid(b.form.elements.t.value, 0);
-   if (t == null) { notes[e.id] = ["Enter the target to resume with.", "err"]; return render(); }
+   if (t == null) return fmsg(b.form, "Enter the target to resume with.", "err");
    b.disabled = true; run(e.id, "Resumed from today.", () => setTarget(e, t));
   });
   const af = $("axf");
@@ -595,7 +606,7 @@ async function vActSet(el, g) {
    ev.preventDefault();
    const name = af.elements.n.value.trim().replace(/\s+/g, " "), unit = af.elements.u.value, t = valid(af.elements.t.value, 0), s = valid(af.elements.s.value, 0), d = af.elements.d.value;
    const bad = !name ? "Enter a name." : EX.some(x => x.name.toLowerCase() === name.toLowerCase()) ? "You already have an exercise with this name." : t == null ? "Enter a daily target above 0." : s == null ? "Enter a level-up step above 0." : !/^\d{4}-\d{2}-\d{2}$/.test(d) ? "Pick a start date." : "";
-   if (bad) { for (const k in notes) delete notes[k]; notes.add = [bad, "err"]; return render(); }
+   if (bad) return fmsg(af, bad, "err");
    af.querySelector(".go").disabled = true;
    run("add", name + " added.", async () => {
     const r = await sb.from("exercises").insert({ name, unit, level_step: s }).select("id").single();
@@ -886,7 +897,7 @@ async function vIntSet(el, g) {
   try { await fn(); notes[id] = [ok, "ok"]; } catch (err) { notes[id] = ["Could not save: " + (err.message || err), "err"]; }
   if (g === gen) render();
  };
- const bad = (id, t) => { for (const k in notes) delete notes[k]; notes[id] = [t, "err"]; render(); };
+ const bad = (id, t) => fmsg({ tg: $("ntf"), out: $("otf"), cf: $("cff") }[id], t, "err");
  const render = () => {
   el.innerHTML = '<form class="box" id="ntf" novalidate><b class="exn">Daily nutrient targets</b><p class="muted">Defaults follow ICMR-NIN 2020 for an adult man with a desk job. Untick a nutrient to hide it from your page and dashboard.</p><div class="nset">' +
    NUT.map(x => '<input type="checkbox" id="sh-' + x.k + '" name="sh-' + x.k + '"' + (IN.hide.includes(x.k) ? '' : ' checked') + '><label for="sh-' + x.k + '" style="margin:0">' + x.t + ' <small class="muted">(' + KIND[x.type] + ', ' + x.u + ')</small></label><input type="number" inputmode="decimal" min="0" step="any" name="tg-' + x.k + '" value="' + IN.tg[x.k] + '" aria-label="' + x.t + ' target in ' + x.u + '">').join("") +
@@ -1075,6 +1086,182 @@ async function vSleepSet(el, g) {
   SET = next; SL = Object.assign({}, SDEF, v); m("Saved.", "ok");
  };
 }
+function fmsg(f, t, k) { const p = f && f.querySelector(".msg"); if (p) { p.textContent = t; p.className = "msg" + (k ? " " + k : ""); } }
+const RDEF = { goal: 30 };
+let RD = Object.assign({}, RDEF);
+async function loadRead() {
+ const [a, b] = await Promise.all([sb.from("books").select("id,title,author,total_pages,start_date,end_date,prior_pages,prior_minutes").order("start_date"), sb.from("reading_logs").select("id,book_id,day,minutes,page_to").order("day").order("id")]);
+ if (a.error) throw a.error;
+ if (b.error) throw b.error;
+ return { books: a.data || [], logs: b.data || [] };
+}
+const hmShort = m => { m = Math.round(m); return m < 60 ? m + " min" : Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : ""); };
+function bStat(b, logs) {
+ const ls = logs.filter(l => l.book_id === b.id);
+ let cur = b.prior_pages, mins = b.prior_minutes;
+ ls.forEach(l => { cur = Math.max(cur, l.page_to); mins += l.minutes; });
+ cur = Math.min(cur, b.total_pages);
+ const timedPages = cur - (b.prior_minutes > 0 ? 0 : b.prior_pages);
+ const speed = mins > 0 && timedPages > 0 ? timedPages / mins * 60 : 0;
+ return { cur, mins, speed, pct: cur / b.total_pages * 100, done: !!b.end_date, last: ls.length ? ls[ls.length - 1].page_to : b.prior_pages };
+}
+function readAgg(books, logs) {
+ let pages = 0, mins = 0;
+ books.forEach(b => { const s = bStat(b, logs); if (s.speed) { pages += s.speed * s.mins / 60; mins += s.mins; } });
+ const speed = mins ? pages / mins * 60 : 0;
+ const byDay = {}; logs.forEach(l => { byDay[l.day] = (byDay[l.day] || 0) + l.minutes; });
+ let t14 = 0, t30 = 0; for (let i = 0; i < 30; i++) { const v = byDay[daysAgo(i)] || 0; t30 += v; if (i < 14) t14 += v; }
+ const first = logs.length ? logs.reduce((m, l) => l.day < m ? l.day : m, logs[0].day) : null;
+ const span = first ? Math.max(1, Math.round((new Date(today() + "T12:00:00") - new Date(first + "T12:00:00")) / 864e5) + 1) : 30;
+ return { speed, byDay, perDay14: t14 / Math.min(14, span), perDay30: t30 / Math.min(30, span), t30, span };
+}
+const rLv = m => !m ? 0 : m >= RD.goal ? 3 : m >= RD.goal * 2 / 3 ? 2 : m >= RD.goal / 3 ? 1 : 0;
+
+async function vRead(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ let D;
+ try { D = await loadRead(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ const notes = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const clear = () => { for (const k in notes) delete notes[k]; };
+ const reload = async () => { D = await loadRead(); };
+ const render = () => {
+  const td = today(), A = readAgg(D.books, D.logs), tMin = A.byDay[td] || 0, lv = rLv(tMin);
+  const cur = D.books.filter(b => !b.end_date), fin = D.books.filter(b => b.end_date).sort((a, b) => a.end_date < b.end_date ? 1 : -1);
+  let h = '<div class="hyd"><div class="box center"><span class="status st-' + lv + '">' + LV[lv] + '</span><p class="big2">' + hmShort(tMin) + ' <small>of ' + RD.goal + ' min today</small></p>' + (A.speed ? '<p class="muted">Your speed: about ' + Math.round(A.speed) + ' pages an hour</p>' : '') + '</div>';
+  if (cur.length) {
+   h += '<form class="box" id="rlf" novalidate><b class="exn">Log reading</b><label for="rlb">Book</label><select id="rlb" name="b">' + cur.map(b => '<option value="' + b.id + '">' + esc(b.title) + '</option>').join("") + '</select>' +
+    '<div class="grid2"><div><label for="rld">Date</label><input id="rld" name="d" type="date" max="' + td + '" value="' + td + '"></div><div><label for="rlm">Minutes read</label><input id="rlm" name="m" type="number" inputmode="numeric" min="1" max="1440" step="1"></div></div>' +
+    '<label for="rlp">Now on page</label><input id="rlp" name="p" type="number" inputmode="numeric" min="0" step="1"><p class="muted" id="rlh"></p><button class="go" type="submit">Save</button>' + note("log") + '</form>';
+   h += cur.map(b => {
+    const s = bStat(b, D.logs), sp = s.speed || A.speed, left = b.total_pages - s.cur, minsLeft = sp ? left / sp * 60 : 0, per = A.perDay14;
+    const eta = minsLeft && per ? Math.ceil(minsLeft / per) : 0;
+    return '<div class="box"><div class="row" style="margin:0"><span><b class="exn">' + esc(b.title) + '</b>' + (b.author ? '<br><small class="muted">' + esc(b.author) + '</small>' : '') + '</span><span class="tag on">Reading</span></div>' +
+     '<div class="pbar"><i style="width:' + s.pct.toFixed(1) + '%"></i></div><p class="muted">Page ' + s.cur + ' of ' + b.total_pages + ' · ' + Math.round(s.pct) + '% · ' + hmShort(s.mins) + ' so far' + (s.speed ? ' · ' + Math.round(s.speed) + ' pages/hour' : '') + '</p>' +
+     '<p class="muted">Started ' + nice(b.start_date) + (minsLeft ? ' · about ' + hmShort(minsLeft) + ' left' + (eta ? ', done in ~' + eta + (eta === 1 ? ' day' : ' days') + ' at your pace' : '') : '') + '</p>' +
+     '<div class="acts"><button class="out" type="button" data-fin="' + b.id + '">Mark as finished</button></div>' + note("b" + b.id) + '</div>';
+   }).join("");
+  } else h += '<div class="box center"><p class="muted" style="margin:0">No book in progress. Add one below.</p></div>';
+  h += '<form class="box" id="raf" novalidate><b class="exn">Add a book</b><label for="rat">Title</label><input id="rat" name="t" maxlength="120" autocomplete="off"><label for="raa">Author (optional)</label><input id="raa" name="a" maxlength="80" autocomplete="off">' +
+   '<div class="grid2"><div><label for="rap">Total pages</label><input id="rap" name="p" type="number" inputmode="numeric" min="1" max="10000" step="1"></div><div><label for="ras">Start date</label><input id="ras" name="s" type="date" max="' + td + '" value="' + td + '"></div></div>' +
+   '<label class="cbx"><input type="checkbox" id="raf2" name="f"> I already finished this book</label><div id="rafin" class="grid2 hide"><div><label for="rae">End date</label><input id="rae" name="e" type="date" max="' + td + '"></div><div><label for="rah">Total hours spent</label><input id="rah" name="h" type="number" inputmode="decimal" min="0" step="0.5"></div></div>' +
+   '<div id="rapre" class="grid2"><div><label for="rpp">Pages already read</label><input id="rpp" name="pp" type="number" inputmode="numeric" min="0" step="1" value="0"></div><div><label for="rph">Hours already spent</label><input id="rph" name="ph" type="number" inputmode="decimal" min="0" step="0.5" value="0"></div></div>' +
+   '<button class="go" type="submit">Add book</button>' + note("add") + '</form>';
+  const recent = D.logs.slice().reverse().slice(0, 10);
+  if (recent.length) h += '<div class="box"><b>Recent reading</b>' + recent.map(l => { const b = D.books.find(x => x.id === l.book_id); return '<div class="lrow"><span><b>' + dayName(l.day) + '</b> · ' + hmShort(l.minutes) + '<br><small>' + esc(b ? b.title : "Book") + ' · up to page ' + l.page_to + '</small></span><button class="rm2" type="button" data-rl="' + l.id + '">Delete</button></div>'; }).join("") + note("rl") + '</div>';
+  if (fin.length) h += '<div class="box"><b>Finished books</b>' + fin.map(b => { const s = bStat(b, D.logs), days = Math.round((new Date(b.end_date) - new Date(b.start_date)) / 864e5) + 1; return '<div class="lrow"><span><b>' + esc(b.title) + '</b><br><small>' + nice(b.start_date) + ' → ' + nice(b.end_date) + ' · ' + days + (days === 1 ? ' day' : ' days') + ' · ' + b.total_pages + ' pages · ' + hmShort(s.mins) + (s.speed ? ' · ' + Math.round(s.speed) + ' pages/hour' : '') + '</small></span><span class="tag">Done</span></div>'; }).join("") + '</div>';
+  h += '<p class="muted"><a class="link" href="#settings-health-reading">Daily goal and book details</a></p></div>';
+  el.innerHTML = h;
+  const lf = $("rlf");
+  if (lf) {
+   const hint = () => { const b = D.books.find(x => x.id === +lf.elements.b.value), s = bStat(b, D.logs); $("rlh").textContent = "Last time you were on page " + s.cur + " of " + b.total_pages + "."; lf.elements.p.min = s.cur; lf.elements.p.max = b.total_pages; };
+   lf.elements.b.onchange = hint; hint();
+   lf.onsubmit = async ev => {
+    ev.preventDefault(); clear();
+    const b = D.books.find(x => x.id === +lf.elements.b.value), s = bStat(b, D.logs), day = lf.elements.d.value, m = Number(lf.elements.m.value), p = Number(lf.elements.p.value);
+    const bad = !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today() ? "Pick today or an earlier date." : day < b.start_date ? "That is before you started this book (" + nice(b.start_date) + ")." : !(Number.isInteger(m) && m >= 1 && m <= 1440) ? "Enter the minutes you read, as a whole number." : lf.elements.p.value === "" || !Number.isInteger(p) ? "Enter the page you are on now." : p < s.cur ? "You were already on page " + s.cur + ". Enter " + s.cur + " or more." : p > b.total_pages ? "This book has " + b.total_pages + " pages." : "";
+    if (bad) return fmsg(lf, bad, "err");
+    lf.querySelector(".go").disabled = true;
+    try {
+     const r = await sb.from("reading_logs").insert({ book_id: b.id, day, minutes: m, page_to: p });
+     if (r.error) throw r.error;
+     let ok = "Saved.";
+     if (p >= b.total_pages) { const r2 = await sb.from("books").update({ end_date: day < b.start_date ? b.start_date : day }).eq("id", b.id); if (r2.error) throw r2.error; ok = "Saved. You finished " + b.title + "!"; }
+     await reload(); notes.log = [ok, "ok"];
+    } catch (err) { notes.log = ["Not saved: " + err.message, "err"]; }
+    if (g === gen) render();
+   };
+  }
+  el.querySelectorAll("[data-fin]").forEach(btn => btn.onclick = async () => {
+   const b = D.books.find(x => x.id === +btn.dataset.fin); clear(); btn.disabled = true;
+   try { const r = await sb.from("books").update({ end_date: today() < b.start_date ? b.start_date : today() }).eq("id", b.id); if (r.error) throw r.error; await reload(); notes.log = [b.title + " moved to finished books.", "ok"]; }
+   catch (err) { notes["b" + b.id] = ["Could not save: " + err.message, "err"]; }
+   if (g === gen) render();
+  });
+  const af = $("raf");
+  af.elements.f.onchange = () => { const f = af.elements.f.checked; $("rafin").classList.toggle("hide", !f); $("rapre").classList.toggle("hide", f); if (f && !af.elements.e.value) af.elements.e.value = today(); };
+  af.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const t = af.elements.t.value.trim().replace(/\s+/g, " "), a = af.elements.a.value.trim(), p = Number(af.elements.p.value), s = af.elements.s.value, f = af.elements.f.checked;
+   const e = af.elements.e.value, hrs = Number(af.elements.h.value || 0), pp = Number(af.elements.pp.value || 0), ph = Number(af.elements.ph.value || 0);
+   const okDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= today();
+   const bad = !t ? "Enter the book title." : !(Number.isInteger(p) && p >= 1 && p <= 10000) ? "Enter the total pages (1 to 10000)." : !okDate(s) ? "Pick a start date, today or earlier." :
+    f ? (!okDate(e) || e < s ? "Pick an end date on or after the start date." : !(hrs > 0 && hrs <= 1000) ? "Enter the total hours you spent reading it." : "") :
+    (!(Number.isInteger(pp) && pp >= 0 && pp < p) ? "Pages already read should be from 0 to " + (p - 1) + "." : !(ph >= 0 && ph <= 1000) ? "Hours already spent should be 0 or more." : pp > 0 && ph === 0 ? "You read " + pp + " pages already. Add roughly how many hours that took, so your speed is right." : "");
+   if (bad) return fmsg(af, bad, "err");
+   af.querySelector(".go").disabled = true;
+   const row = f ? { title: t, author: a || null, total_pages: p, start_date: s, end_date: e, prior_pages: p, prior_minutes: Math.round(hrs * 60) } : { title: t, author: a || null, total_pages: p, start_date: s, prior_pages: pp, prior_minutes: Math.round(ph * 60) };
+   try { const r = await sb.from("books").insert(row); if (r.error) throw r.error; await reload(); notes[f ? "add" : "log"] = [t + (f ? " added to finished books." : " added. Log your reading above."), "ok"]; }
+   catch (err) { notes.add = ["Not saved: " + err.message, "err"]; }
+   if (g === gen) render();
+  };
+  el.querySelectorAll("[data-rl]").forEach(btn => btn.onclick = async () => {
+   clear(); btn.disabled = true;
+   try { const r = await sb.from("reading_logs").delete().eq("id", +btn.dataset.rl); if (r.error) throw r.error; await reload(); notes.rl = ["Deleted.", "ok"]; }
+   catch (err) { notes.rl = ["Could not delete: " + err.message, "err"]; }
+   if (g === gen) render();
+  });
+ };
+ render();
+}
+
+async function vReadSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ let D;
+ try { D = await loadRead(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ const notes = {}, armed = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const clear = () => { for (const k in notes) delete notes[k]; };
+ const render = () => {
+  const td = today();
+  el.innerHTML = '<form class="box setf" id="rgf" novalidate><b class="exn">Daily reading goal</b>' + fld("goal", "Minutes a day", RD.goal) + '<p class="muted">Used for your daily status and the dashboard target line.</p><button class="go" type="submit">Save</button>' + note("goal") + '</form>' +
+   (D.books.length ? D.books.slice().reverse().map(b => '<form class="box ex" data-bk="' + b.id + '" novalidate><b class="exn">' + esc(b.title) + '</b><span class="tag' + (b.end_date ? '' : ' on') + '">' + (b.end_date ? 'Finished' : 'Reading') + '</span>' +
+    '<div class="grid2"><div><label>Title<input name="t" maxlength="120" value="' + esc(b.title) + '"></label></div><div><label>Author<input name="a" maxlength="80" value="' + esc(b.author || "") + '"></label></div>' +
+    '<div><label>Total pages<input name="p" type="number" inputmode="numeric" min="1" max="10000" step="1" value="' + b.total_pages + '"></label></div><div><label>Start date<input name="s" type="date" max="' + td + '" value="' + b.start_date + '"></label></div>' +
+    '<div><label>End date (empty if reading)<input name="e" type="date" max="' + td + '" value="' + (b.end_date || "") + '"></label></div><div></div>' +
+    '<div><label>Pages read before tracking<input name="pp" type="number" inputmode="numeric" min="0" step="1" value="' + b.prior_pages + '"></label></div><div><label>Hours before tracking<input name="ph" type="number" inputmode="decimal" min="0" step="0.5" value="' + Math.round(b.prior_minutes / 6) / 10 + '"></label></div></div>' +
+    '<div class="acts"><button class="go" type="submit">Save</button><button class="out" type="button" data-delb="' + b.id + '">' + (armed[b.id] ? 'Tap again to delete' : 'Delete book') + '</button></div>' + note("b" + b.id) + '</form>').join("") : '<div class="box"><p class="muted" style="margin:0">No books yet. Add one on the Reading page.</p></div>');
+  const gf = $("rgf");
+  gf.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const v = Math.round(Number(gf.elements.goal.value));
+   if (!(v >= 5 && v <= 600)) return fmsg(gf, "Enter 5 to 600 minutes.", "err");
+   gf.querySelector(".go").disabled = true;
+   const next = Object.assign({}, SET, { reading: { goal: v } });
+   const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+   if (error) notes.goal = ["Could not save: " + error.message, "err"]; else { SET = next; RD = Object.assign({}, RDEF, { goal: v }); notes.goal = ["Saved.", "ok"]; }
+   if (g === gen) render();
+  };
+  el.querySelectorAll("form[data-bk]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const id = +f.dataset.bk, E = f.elements, t = E.t.value.trim().replace(/\s+/g, " "), p = Number(E.p.value), s = E.s.value, e = E.e.value, pp = Number(E.pp.value || 0), ph = Number(E.ph.value || 0);
+   const maxPage = Math.max(0, ...D.logs.filter(l => l.book_id === id).map(l => l.page_to));
+   const okDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= today();
+   const bad = !t ? "Enter the title." : !(Number.isInteger(p) && p >= 1 && p <= 10000) ? "Total pages should be 1 to 10000." : p < maxPage ? "You logged page " + maxPage + ", so total pages can't be less." : !okDate(s) ? "Pick a start date, today or earlier." : e && (!okDate(e) || e < s) ? "End date must be on or after the start date." : !(Number.isInteger(pp) && pp >= 0 && pp <= p) ? "Pages before tracking should be 0 to " + p + "." : !(ph >= 0 && ph <= 1000) ? "Hours should be 0 or more." : D.logs.some(l => l.book_id === id && l.day < s) ? "Some reading is logged before this start date." : "";
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const r = await sb.from("books").update({ title: t, author: E.a.value.trim() || null, total_pages: p, start_date: s, end_date: e || null, prior_pages: pp, prior_minutes: Math.round(ph * 60) }).eq("id", id);
+   if (r.error) notes["b" + id] = ["Could not save: " + r.error.message, "err"];
+   else { try { D = await loadRead(); } catch (_) {} notes["b" + id] = ["Saved.", "ok"]; }
+   if (g === gen) render();
+  });
+  el.querySelectorAll("[data-delb]").forEach(btn => btn.onclick = async () => {
+   const id = +btn.dataset.delb; clear();
+   if (!armed[id]) { for (const k in armed) delete armed[k]; armed[id] = true; notes["b" + id] = ["This also deletes its reading history. Tap again to delete.", "err"]; return render(); }
+   btn.disabled = true;
+   const r = await sb.from("books").delete().eq("id", id);
+   delete armed[id];
+   if (r.error) notes["b" + id] = ["Could not delete: " + r.error.message, "err"];
+   else { try { D = await loadRead(); } catch (_) {} notes.goal = ["Book deleted.", "ok"]; }
+   if (g === gen) render();
+  });
+ };
+ render();
+}
 function grid(list, range, W) {
  const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hygiene per day, last ' + range + ' days">';
@@ -1159,9 +1346,9 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const [ra, rb, actErr, rc, rd, re] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29))]);
+ const [ra, rb, actErr, rc, rd, re, rf] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29)), loadRead().then(x => x, err => ({ error: err }))]);
  if (g !== gen) return;
- const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error, data = ra.data;
+ const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error || rf.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
  const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
  const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
@@ -1205,6 +1392,11 @@ async function vDash(el, g) {
  const sCnt = k => s7e.filter(e => e[k]).length, sConc = s7e.filter(e => e.flags.length).length;
  let sStreak = 0; for (let i = sList[29].r && sEval(sList[29].r).met === 3 ? 29 : 28; i >= 0 && sList[i].r && sEval(sList[i].r).met === 3; i--) sStreak++;
  let rangeS = 7;
+ const RDd = rf && rf.books ? rf : { books: [], logs: [] }, RA = readAgg(RDd.books, RDd.logs), rT = RA.byDay[td] || 0, rLvT = rLv(rT);
+ const rCur = RDd.books.filter(b => !b.end_date), rFin = RDd.books.filter(b => b.end_date).sort((a, b) => a.end_date < b.end_date ? 1 : -1);
+ let rStreak = 0; for (let i = rT ? 0 : 1; i < 30 && (RA.byDay[daysAgo(i)] || 0) > 0; i++) rStreak++;
+ const rBook = RA.speed && RA.perDay30 ? Math.ceil(250 / RA.speed * 60 / RA.perDay30) : 0;
+ let rangeR = 7;
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -1254,6 +1446,16 @@ async function vDash(el, g) {
    '<div class="box"><div class="row"><b>Bed time to wake time</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-sr="' + n + '"' + (rangeS === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
    (sAny ? swin(sList.slice(-rangeS), rangeS, sW) + '<div class="legend">' + LV.map((n, i) => '<span><i style="background:' + SFILL[i] + '"></i>' + n + '</span>').slice().reverse().join("") + '<span><i class="dash"></i>Bed by / Up by</span></div>' : '<p class="muted">No nights logged yet. Open <a href="#health-mental-sleep" style="color:#ff8ac4">Sleep</a> to add one.</p>') + '</div>' +
    (sAny ? '<div class="box"><div class="row"><b>Hours slept</b><span class="muted" style="margin:0">Streak: ' + sStreak + (sStreak === 1 ? ' good night' : ' good nights') + '</span></div>' + abars(sList.slice(-rangeS).map(x => ({ d: x.d, v: x.r ? Math.round(sEval(x.r).d / 6) / 10 : 0, t: x.r ? SL.min : null })), rangeS, sW, "h", SL.max) + '<div class="legend"><span><i style="background:#ff5fb0"></i>' + SL.min + '–' + SL.max + 'h</span><span><i style="background:#8a3fd0"></i>Less</span><span><i style="background:#ff8a7a"></i>Over ' + SL.max + 'h</span><span><i class="dash"></i>' + SL.min + ' hours</span></div></div>' : '');
+  el.innerHTML += '<h2 class="sec dsec">Reading</h2><div class="kpis">' +
+   kpi("Today", hmShort(rT), LV[rLvT] + " · goal " + RD.goal + " min", rLvT) + kpi("Reading speed", RA.speed ? Math.round(RA.speed) + " pages/h" : "–", RA.speed ? "across your books" : "log reading to see it") +
+   kpi("Per day", hmShort(RA.perDay30), "average" + (RA.span < 30 ? ", since you started" : ", last 30 days")) + kpi("Books", rFin.length + " finished", rCur.length + " reading now") + '</div>' +
+   '<div class="box"><b>Time you give to reading</b><div class="tgrid"><div><span>Per day</span><b>' + hmShort(RA.perDay30) + '</b></div><div><span>Per week</span><b>' + hmShort(RA.perDay30 * 7) + '</b></div><div><span>Per month</span><b>' + hmShort(RA.perDay30 * 30) + '</b></div></div><p class="muted">' + (rBook ? 'At this pace, a 250-page book takes you about ' + rBook + (rBook === 1 ? ' day.' : ' days.') : 'Log a few reading sessions to see how long a book takes you.') + (rStreak ? ' Reading streak: ' + rStreak + (rStreak === 1 ? ' day.' : ' days.') : '') + '</p></div>' +
+   '<div class="box"><div class="row"><b>Minutes read per day</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-rr="' + n + '"' + (rangeR === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+   abars(hy.slice(-rangeR).map(x => ({ d: x.d, v: RA.byDay[x.d] || 0, t: RD.goal })), rangeR, Math.max(280, Math.min(900, el.clientWidth - 42)), "min") +
+   '<div class="legend"><span><i style="background:#ff5fb0"></i>Goal reached</span><span><i style="background:#8a3fd0"></i>Below goal</span><span><i class="dash"></i>' + RD.goal + ' min goal</span></div></div>' +
+   '<div class="box"><b>Your books</b>' + (RDd.books.length ? rCur.map(b => { const s = bStat(b, RDd.logs); return '<div class="bk"><div class="row" style="margin:0"><span>' + esc(b.title) + '</span><small class="muted">' + Math.round(s.pct) + '%</small></div><div class="pbar"><i style="width:' + s.pct.toFixed(1) + '%"></i></div><small class="muted">Page ' + s.cur + ' of ' + b.total_pages + ' · ' + hmShort(s.mins) + ' so far</small></div>'; }).join("") +
+    rFin.slice(0, 5).map(b => { const s = bStat(b, RDd.logs), days = Math.round((new Date(b.end_date) - new Date(b.start_date)) / 864e5) + 1; return '<div class="lrow"><span>' + esc(b.title) + '<br><small>' + days + (days === 1 ? ' day' : ' days') + ' · ' + b.total_pages + ' pages · ' + hmShort(s.mins) + (s.speed ? ' · ' + Math.round(s.speed) + ' pages/h' : '') + '</small></span><span class="tag">Done</span></div>'; }).join("") : '<p class="muted">No books yet. Open <a href="#health-mental-reading" style="color:#ff8ac4">Reading Books</a> to add one.</p>') + '</div>';
+  el.querySelectorAll(".seg button[data-rr]").forEach(b => b.onclick = () => { rangeR = +b.dataset.rr; draw(); });
   el.querySelectorAll(".seg button[data-sr]").forEach(b => b.onclick = () => { rangeS = +b.dataset.sr; draw(); });
   el.querySelectorAll(".seg button[data-im]").forEach(b => b.onclick = () => { iMode = b.dataset.im; draw(); });
   el.querySelectorAll(".seg button[data-ir]").forEach(b => b.onclick = () => { iRange = +b.dataset.ir; draw(); });
@@ -1315,7 +1517,7 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet };
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
