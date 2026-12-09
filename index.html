@@ -97,7 +97,7 @@ body.in{display:block;padding:0}
 .box{background:#14111c;border:1px solid #2b2537;border-radius:20px;padding:20px;margin-top:14px}
 .box h3{font:700 18px Outfit,sans-serif;margin:0 0 8px}
 .hyd{max-width:520px}
-.hyd .box:first-child{margin-top:0}
+.hyd > .box:first-child{margin-top:0}
 .center{text-align:center}
 .muted{color:#a89fba;font-size:14px;margin:6px 0 0}
 .ring{position:relative;width:min(230px,66vw);aspect-ratio:1;margin:4px auto 10px}
@@ -143,6 +143,21 @@ body.in{display:block;padding:0}
 .stack{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 4px}
 .stack i{display:block}
 .setf{max-width:480px}
+.hrow{display:flex;align-items:center;gap:14px}
+.hrow.met{border-color:#c81d77}
+.hrow .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#c81d77,#6710c2)}
+.hrow .ic svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hinfo{flex:1;min-width:0}
+.hinfo b{display:block;font:700 19px Outfit,sans-serif}
+.hinfo span{display:block;color:#a89fba;font-size:13px}
+.dots{margin-top:6px;line-height:0}
+.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2b2537;margin-right:5px}
+.dots i.on{background:#ff5fb0}
+.hctl{display:flex;align-items:center;gap:8px}
+.hctl .cnt{min-width:26px;text-align:center;font:700 22px Outfit,sans-serif}
+.minus.sm,.plus.sm{width:44px;height:44px;box-shadow:none}
+.minus.sm svg,.plus.sm svg{width:22px;height:22px}
+.content .sec.dsec{margin-top:34px}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 </style>
@@ -224,6 +239,9 @@ const IC = {
  reading: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
  spiritual: '<path d="M12 2c2 3 2 5 0 7-2-2-2-4 0-7zM12 9v4M5 21h14M7 21c0-4 2-8 5-8s5 4 5 8"/>',
  relaxation: '<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M12 3v6M9 6l3 3 3-3"/>',
+ brush: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
+ bath: '<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M6 20l-1 2M18 20l1 2"/>',
+ motion: '<path d="M6 3h6v8H6zM4 11h16a8 8 0 0 1-8 8H8a4 4 0 0 1-4-4zM9 19v2h6v-2"/>',
  intake: '<path d="M3 11h18a9 9 0 0 1-18 0zM7 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4M17 7c0-2 2-2 2-4"/>'};
 const ROUTES = {
  health: { t: "Health", d: "Strong in body and mind.", kids: ["health-physical", "health-mental"] },
@@ -234,7 +252,7 @@ const ROUTES = {
  "health-mental-spiritual": { t: "Spiritual", d: "Prayer, gratitude and inner peace.", icon: "spiritual" },
  "health-mental-relaxation": { t: "Relaxation", d: "Breathing, calm and unwinding.", icon: "relaxation" },
  "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration", view: "hyd" },
- "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene" },
+ "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene", view: "hyg" },
  "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity" },
  "health-physical-intake": { t: "Intake", d: "Food and nutrition.", icon: "intake" },
  wealth: { t: "Wealth", d: "Spending, savings, debt and building wealth." },
@@ -242,7 +260,8 @@ const ROUTES = {
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
  settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
- "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene"] },
+ "settings-health-hygiene": { t: "Hygiene", d: "Daily targets for brush, bath and motion.", icon: "hygiene", view: "hygset" },
  "settings-health-hydration": { t: "Hydration", d: "Amount per tap, daily goal and levels.", icon: "hydration", view: "hydset" }};
 const drawer = $("drawer");
 function setDrawer(open) {
@@ -255,6 +274,9 @@ drawer.querySelector(".scrim").onclick = () => setDrawer(false);
 addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) { setDrawer(false); $("menu").focus(); } });
 
 const DEF = { step: 200, goal: 3000, better: 2500, good: 2000 };
+const HDEF = { brush: 2, bath: 2, motion: 1 };
+const HITEMS = [{ k: "brush", t: "Brush" }, { k: "bath", t: "Bath" }, { k: "motion", t: "Motion" }];
+let HG = Object.assign({}, HDEF);
 let HS = Object.assign({}, DEF), SET = {}, uid = null, ready = Promise.resolve(), gen = 0;
 const LV = ["Keep going", "Good", "Better", "Best"], COL = ["#4a4258", "#8a3fd0", "#c81d77", "#ff5fb0"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -268,6 +290,69 @@ async function loadSettings() {
  if (error) throw error;
  SET = (data && data.data) || {};
  HS = Object.assign({}, DEF, SET.hydration || {});
+ HG = Object.assign({}, HDEF, SET.hygiene || {});
+}
+const metOf = c => HITEMS.filter(i => (c[i.k] || 0) >= HG[i.k]).length;
+
+async function vHyg(el, g) {
+ el.innerHTML = '<div class="hyd"><div class="box center" id="gsum"><p class="muted">Loading…</p></div><div id="grows"></div><p class="msg err" id="gmsg" role="status"></p></div>';
+ await ready;
+ const day = today();
+ const { data, error } = await sb.from("hygiene_logs").select("id,item,created_at").eq("day", day).order("created_at");
+ if (g !== gen) return;
+ if (error) { $("gsum").innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
+ const logs = data || [];
+ const count = () => { const c = { brush: 0, bath: 0, motion: 0 }; logs.forEach(x => { if (x.item in c) c[x.item]++; }); return c; };
+ const draw = () => {
+  const c = count(), met = metOf(c);
+  $("gsum").innerHTML = '<span class="status st-' + met + '">' + LV[met] + '</span><p class="muted">' + (met === 3 ? 'All done for today. Well done!' : met + ' of 3 done today') + '</p>';
+  $("grows").innerHTML = HITEMS.map(i => {
+   const n = c[i.k], tg = HG[i.k], ok = n >= tg, has = logs.some(x => x.item === i.k && x.id);
+   let dots = ""; for (let d = 0; d < Math.max(tg, n); d++) dots += '<i' + (d < n ? ' class="on"' : '') + '></i>';
+   return '<div class="box hrow' + (ok ? ' met' : '') + '"><span class="ic">' + svg(i.k) + '</span><div class="hinfo"><b>' + i.t + '</b><span>' + (ok ? 'Done · ' : '') + n + ' of ' + tg + (i.k === "motion" ? ' (at least)' : '') + '</span><div class="dots">' + dots + '</div></div>' +
+    '<div class="hctl"><button class="minus sm" type="button" data-m="' + i.k + '" aria-label="Remove one ' + i.t + '"' + (has ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span class="cnt">' + n + '</span>' +
+    '<button class="plus sm" type="button" data-p="' + i.k + '" aria-label="Add one ' + i.t + '"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>';
+  }).join("");
+  $("grows").querySelectorAll("[data-p]").forEach(b => b.onclick = () => add(b.dataset.p));
+  $("grows").querySelectorAll("[data-m]").forEach(b => b.onclick = () => remove(b.dataset.m));
+ };
+ const note = t => { $("gmsg").textContent = t; };
+ async function add(item) {
+  if (today() !== day) return page();
+  const row = { id: null, item, created_at: new Date().toISOString() };
+  logs.push(row); note(""); draw();
+  const { data, error } = await sb.from("hygiene_logs").insert({ day, item }).select("id,created_at").single();
+  if (g !== gen) return;
+  if (error) { logs.splice(logs.indexOf(row), 1); note("Not saved: " + error.message); }
+  else { row.id = data.id; row.created_at = data.created_at; }
+  draw();
+ }
+ async function remove(item) {
+  let i = -1; for (let j = logs.length - 1; j >= 0; j--) if (logs[j].item === item && logs[j].id) { i = j; break; }
+  if (i < 0) return;
+  const row = logs.splice(i, 1)[0]; note(""); draw();
+  const { error } = await sb.from("hygiene_logs").delete().eq("id", row.id);
+  if (g !== gen) return;
+  if (error) { logs.splice(Math.min(i, logs.length), 0, row); note("Could not remove: " + error.message); draw(); }
+ }
+ draw();
+}
+function grid(list, range, W) {
+ const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hygiene per day, last ' + range + ' days">';
+ HITEMS.forEach((it, r) => {
+  const y = T + r * rowH;
+  s += '<text x="' + (L - 8) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="end" fill="#a89fba" font-size="12">' + it.t + '</text>';
+  list.forEach((x, j) => {
+   const n = x.c[it.k], st = n >= HG[it.k] ? 2 : n > 0 ? 1 : 0, w = Math.max(3, cw * 0.78);
+   s += '<rect x="' + (L + j * cw + (cw - w) / 2).toFixed(1) + '" y="' + (y + 4) + '" width="' + w.toFixed(1) + '" height="' + (rowH - 8) + '" rx="' + Math.min(6, w / 2).toFixed(1) + '" fill="' + FILL[st] + '"><title>' + x.d + ': ' + it.t + ' ' + n + ' of ' + HG[it.k] + '</title></rect>';
+  });
+ });
+ list.forEach((x, j) => {
+  const dt = new Date(x.d + "T12:00:00");
+  if (range === 7 || j % 5 === 4) s += '<text x="' + (L + j * cw + cw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (range === 7 ? dt.toLocaleDateString("en-IN", { weekday: "short" }) : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
+ });
+ return '<div class="chart">' + s + '</svg></div>';
 }
 
 async function vHyd(el, g) {
@@ -336,9 +421,18 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const { data, error } = await sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29));
+ const [ra, rb] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29))]);
  if (g !== gen) return;
+ const error = ra.error || rb.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
+ const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
+ const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
+ (rb.data || []).forEach(x => { const o = hyBy[x.day]; if (o && x.item in o.c) o.c[x.item]++; });
+ const gT = metOf(hy[29].c), gFirst = hy.findIndex(x => x.c.brush + x.c.bath + x.c.motion > 0);
+ const gFull = hy.filter(x => metOf(x.c) === 3).length;
+ const gScore = Math.round(100 * hy.slice(-7).reduce((s, x) => s + HITEMS.reduce((a, i) => a + Math.min(1, x.c[i.k] / HG[i.k]), 0), 0) / 21);
+ let gStreak = 0; for (let i = gT === 3 ? 29 : 28; i >= 0 && metOf(hy[i].c) === 3; i--) gStreak++;
+ let rangeG = 7;
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -355,8 +449,15 @@ async function vDash(el, g) {
    '<div class="legend">' + LV.map((n, i) => '<span><i style="background:' + COL[i] + '"></i>' + n + '</span>').join("") + '<span><i class="dash"></i>Goal</span></div></div>' +
    '<div class="box"><b>Days by level</b>' + (tracked.length
      ? '<div class="stack">' + counts.map((c, i) => c ? '<i style="flex:' + c + ';background:' + COL[i] + '"></i>' : '').join("") + '</div><div class="legend">' + counts.map((c, i) => '<span><i style="background:' + COL[i] + '"></i>' + LV[i] + ': ' + c + '</span>').join("") + '</div>'
-     : '<p class="muted">No water logged yet. Open <a href="#health-physical-hydration" style="color:#ff8ac4">Hydration</a> and tap +.</p>') + '</div>';
-  el.querySelectorAll(".seg button").forEach(b => b.onclick = () => { range = +b.dataset.r; draw(); });
+     : '<p class="muted">No water logged yet. Open <a href="#health-physical-hydration" style="color:#ff8ac4">Hydration</a> and tap +.</p>') + '</div>' +
+   '<h2 class="sec dsec">Hygiene</h2><div class="kpis">' +
+   kpi("Today", gT + " of 3 done", LV[gT], gT) + kpi("Last 7 days", gScore + "%", "of targets met") +
+   kpi("Streak", gStreak + (gStreak === 1 ? " day" : " days"), "all 3 done") + kpi("Full days", gFull, "last 30 days") + '</div>' +
+   '<div class="box"><div class="row"><b>Brush, bath and motion</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-g="' + n + '"' + (rangeG === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+   (gFirst < 0 ? '<p class="muted">Nothing logged yet. Open <a href="#health-physical-hygiene" style="color:#ff8ac4">Hygiene</a> and tap +.</p>' : grid(hy.slice(-rangeG), rangeG, Math.max(280, Math.min(900, el.clientWidth - 42))) +
+   '<div class="legend"><span><i style="background:#ff5fb0"></i>Done</span><span><i style="background:#8a3fd0"></i>Partly</span><span><i style="background:#2b2537"></i>Not done</span></div>') + '</div>';
+  el.querySelectorAll(".seg button[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; draw(); });
+  el.querySelectorAll(".seg button[data-g]").forEach(b => b.onclick = () => { rangeG = +b.dataset.g; draw(); });
  };
  draw();
 }
@@ -389,7 +490,29 @@ async function vHydSet(el, g) {
   SET = next; HS = Object.assign({}, DEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet };
+async function vHygSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ if (g !== gen) return;
+ el.innerHTML = '<form class="box setf" id="gs" novalidate>' +
+  fld("brush", "Brush, times a day", HG.brush) + fld("bath", "Bath, times a day", HG.bath) + fld("motion", "Motion, at least times a day", HG.motion) +
+  '<button class="go" type="submit">Save</button><button class="link" id="gsreset" type="button">Fill in defaults (2, 2, 1)</button><p class="msg" id="gsmsg" role="status"></p></form>';
+ const f = $("gs"), m = (txt, kind) => { $("gsmsg").textContent = txt; $("gsmsg").className = "msg" + (kind ? " " + kind : ""); };
+ const keys = ["brush", "bath", "motion"];
+ $("gsreset").onclick = () => { keys.forEach(k => { f.elements[k].value = HDEF[k]; }); m("Defaults filled in. Tap Save to keep them."); };
+ f.onsubmit = async ev => {
+  ev.preventDefault();
+  const v = {};
+  for (const k of keys) { v[k] = Math.round(Number(f.elements[k].value)); if (!f.elements[k].value || !Number.isFinite(v[k]) || v[k] < 1 || v[k] > 10) return m("Each target should be a number from 1 to 10.", "err"); }
+  const btn = f.querySelector(".go"); btn.disabled = true; m("Saving…");
+  const next = Object.assign({}, SET, { hygiene: v });
+  const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+  btn.disabled = false;
+  if (error) return m("Could not save: " + error.message, "err");
+  SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
+ };
+}
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
