@@ -35,6 +35,33 @@ input:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(135deg,#c81d77,#6710c2);animation:slide 2.4s ease-in-out infinite}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 .out{margin-top:34px;min-height:40px;padding:0 18px;border-radius:12px;border:1.5px solid #8a3fd0;background:transparent;color:#f4effa;font:800 14px "Nunito Sans",sans-serif;cursor:pointer}
+.app{width:100%;min-height:100vh;align-self:stretch;justify-self:stretch}
+body.in{display:block;padding:0}
+.side{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#110e18f2;backdrop-filter:blur(10px);border-top:1px solid #2b2537;padding-bottom:env(safe-area-inset-bottom,0px)}
+.side .brand,.side .foot{display:none}
+.side a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;color:#a89fba;text-decoration:none;font:800 12px "Nunito Sans",sans-serif;border-radius:12px}
+.side a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side a.on{color:#ff5fb0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;border-bottom:1px solid #2b2537}
+.topbar b{font:700 22px Outfit,sans-serif}
+.topbar .out{margin:0}
+.content{padding:24px 16px calc(96px + env(safe-area-inset-bottom,0px));display:grid;place-items:center;min-height:calc(100vh - 70px)}
+.content .soon h1{font-size:clamp(40px,10vw,76px)}
+.content .icon{width:64px;height:64px;margin:0 auto;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#c81d77,#6710c2)}
+.content .icon svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.content h2{font:700 28px Outfit,sans-serif;margin:16px 0 0}
+@media(min-width:900px){
+.side{top:0;right:auto;width:240px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid #2b2537;bottom:0}
+.side .brand{display:block;font:700 26px Outfit,sans-serif;letter-spacing:-.02em;padding:4px 12px 22px}
+.side a{flex-direction:row;justify-content:flex-start;gap:12px;min-height:50px;padding:0 14px;font-size:15px}
+.side a:hover{background:#ffffff0a;color:#f4effa}
+.side a.on{background:linear-gradient(135deg,#c81d77,#6710c2);color:#fff}
+.side .foot{display:block;position:absolute;left:14px;right:14px;bottom:20px;font-size:13px;color:#a89fba}
+.side .foot .out{width:100%;margin-top:8px}
+.main{margin-left:240px}
+.topbar{display:none}
+.content{padding:40px;min-height:100vh}
+}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 </style>
@@ -57,13 +84,20 @@ input:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
  <p class="msg" id="msg" role="status"></p>
 </main>
 
-<main id="soon" class="soon hide">
- <span class="badge" id="who">Life Tracker</span>
- <h1 class="grad">Coming soon</h1>
- <p>Health, wealth, skills and relationships. Something new is being built.</p>
- <div class="bar"><i></i></div>
- <button class="out" id="signout" type="button">Sign out</button>
-</main>
+<div id="app" class="app hide">
+<nav class="side" aria-label="Main menu">
+ <span class="brand grad">Life Tracker</span>
+ <a href="#health" data-page="health"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Health</a>
+ <a href="#wealth" data-page="wealth"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12.5h2M2 10h20"/></svg>Wealth</a>
+ <a href="#skill" data-page="skill"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Skill</a>
+ <a href="#relationship" data-page="relationship"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15 14.5c3 0 6.5 1.6 6.5 5"/></svg>Relationship</a>
+ <div class="foot"><span id="who">Signed in</span><button class="out" id="signout" type="button">Sign out</button></div>
+</nav>
+<div class="main">
+ <header class="topbar"><b class="grad">Life Tracker</b><button class="out" id="signout2" type="button">Sign out</button></header>
+ <section class="content"><div class="soon"><div class="icon"><svg viewBox="0 0 24 24" id="picon"></svg></div><h2 id="ptitle">Health</h2><h1 class="grad">Coming soon</h1><p id="pdesc"></p><div class="bar"><i></i></div></div></section>
+</div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -82,11 +116,23 @@ function setMode(m) {
  $("forgot").classList.toggle("hide", m !== "in");
  say("");
 }
+const PAGES = { health: ["Health", "Physical and mental strength, food, sleep and daily habits."], wealth: ["Wealth", "Spending, savings, debt and building wealth."], skill: ["Skill", "Hard skills and soft skills on the way to spatial computing."], relationship: ["Relationship", "Time, care and memories with the people who matter."] };
+const ICONS = {};
+document.querySelectorAll(".side a").forEach(a => ICONS[a.dataset.page] = a.querySelector("svg").innerHTML);
+function page() {
+ let k = location.hash.slice(1); if (!PAGES[k]) k = "health";
+ document.querySelectorAll(".side a").forEach(a => { const on = a.dataset.page === k; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+ $("ptitle").textContent = PAGES[k][0]; $("pdesc").textContent = PAGES[k][1]; $("picon").innerHTML = ICONS[k];
+ document.title = PAGES[k][0] + " · Life Tracker";
+}
+addEventListener("hashchange", page);
 function show(session) {
  $("loading").classList.add("hide");
  $("auth").classList.toggle("hide", !!session);
- $("soon").classList.toggle("hide", !session);
- if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = "Signed in as " + n; }
+ $("app").classList.toggle("hide", !session);
+ document.body.classList.toggle("in", !!session);
+ if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = "Signed in as " + n; page(); }
+ else document.title = "Life Tracker";
 }
 $("t-in").onclick = () => setMode("in");
 $("t-up").onclick = () => setMode("up");
@@ -122,7 +168,7 @@ $("forgot").onclick = async () => {
  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
  say(error ? error.message : "Password reset email sent. Open it to set a new password.", error ? "err" : "ok");
 };
-$("signout").onclick = () => sb.auth.signOut();
+$("signout").onclick = $("signout2").onclick = () => sb.auth.signOut();
 sb.auth.onAuthStateChange(async (event, session) => {
  if (event === "PASSWORD_RECOVERY") {
   const p = prompt("Enter a new password (6+ characters)");
