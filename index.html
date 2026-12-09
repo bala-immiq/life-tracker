@@ -111,7 +111,14 @@ body.in{display:block;padding:0}
 .st-1{background:#8a3fd033;color:#c9a6ff;border:1px solid #8a3fd0}
 .st-2{background:#c81d7733;color:#ff8ac4;border:1px solid #c81d77}
 .st-3{background:linear-gradient(135deg,#c81d77,#6710c2);color:#fff}
-.plus{width:84px;height:84px;margin:18px auto 0;border-radius:50%;border:0;background:linear-gradient(135deg,#c81d77,#6710c2);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px #c81d7755;transition:transform .1s}
+.btns{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:18px}
+.minus{width:58px;height:58px;border-radius:50%;border:1.5px solid #8a3fd0;background:#1e1929;display:grid;place-items:center;cursor:pointer;color:#f4effa;padding:0}
+.minus svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+.minus:disabled{opacity:.35;cursor:not-allowed}
+.minus:active:not(:disabled){transform:scale(.93)}
+.log li .rm{margin-left:12px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #2b2537;background:transparent;color:#ff8a7a;font:700 13px "Nunito Sans",sans-serif;cursor:pointer}
+.log li .rm:disabled{opacity:.4}
+.plus{width:84px;height:84px;margin:0;border-radius:50%;border:0;background:linear-gradient(135deg,#c81d77,#6710c2);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px #c81d7755;transition:transform .1s}
 .plus:active{transform:scale(.93)}
 .plus svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round}
 .log{list-style:none;margin:0;padding:0}
@@ -279,13 +286,14 @@ async function vHyd(el, g) {
    '<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c81d77"/><stop offset="1" stop-color="#6710c2"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#2b2537" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(2) + '"' + (p === 0 ? ' opacity="0"' : '') + '/></svg><div class="num"><b>' + fmt(total) + '</b><span>of ' + fmt(HS.goal) + ' ml</span></div></div>' +
    '<span class="status st-' + lv + '">' + LV[lv] + '</span>' +
    '<p class="muted">' + (next ? fmt(next - total) + ' ml to the next level' : 'Daily goal reached. Well done!') + '</p>' +
-   '<button class="plus" id="hplus" type="button" aria-label="Add ' + HS.step + ' ml of water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>' +
-   '<p class="muted">Tap + to add ' + fmt(HS.step) + ' ml</p>' +
-   (last ? '<button class="link" id="hundo" type="button">Undo last (' + fmt(last.ml) + ' ml)</button>' : '') +
+   '<div class="btns"><button class="minus" id="hminus" type="button" aria-label="Remove last entry' + (last ? ' (' + last.ml + ' ml)' : '') + '"' + (last && last.id ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
+   '<button class="plus" id="hplus" type="button" aria-label="Add ' + HS.step + ' ml of water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span style="width:58px"></span></div>' +
+   '<p class="muted">Tap + to add ' + fmt(HS.step) + ' ml. Tap − to remove the last one.</p>' +
    '<p class="msg err" role="status">' + note + '</p>';
-  $("hlog").innerHTML = logs.length ? logs.slice().reverse().map(x => '<li><span>' + new Date(x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '</span><b>+' + fmt(x.ml) + ' ml</b></li>').join("") : '<li class="muted">No water logged yet today.</li>';
+  $("hlog").innerHTML = logs.length ? logs.slice().reverse().map(x => '<li><span>' + new Date(x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '</span><span><b>+' + fmt(x.ml) + ' ml</b><button class="rm" type="button" data-i="' + logs.indexOf(x) + '"' + (x.id ? '' : ' disabled') + ' aria-label="Remove ' + x.ml + ' ml entry">Remove</button></span></li>').join("") : '<li class="muted">No water logged yet today.</li>';
   $("hplus").onclick = add;
-  if (last) $("hundo").onclick = undo;
+  $("hminus").onclick = () => remove(logs[logs.length - 1]);
+  $("hlog").querySelectorAll(".rm").forEach(b => b.onclick = () => remove(logs[+b.dataset.i]));
  };
  async function add() {
   if (today() !== day) return page();
@@ -297,12 +305,13 @@ async function vHyd(el, g) {
   else { row.id = data.id; row.created_at = data.created_at; }
   draw();
  }
- async function undo() {
-  const row = logs[logs.length - 1]; if (!row || !row.id) return;
-  logs.pop(); note = ""; draw();
+ async function remove(row) {
+  if (!row || !row.id) return;
+  const i = logs.indexOf(row); if (i < 0) return;
+  logs.splice(i, 1); note = ""; draw();
   const { error } = await sb.from("hydration_logs").delete().eq("id", row.id);
   if (g !== gen) return;
-  if (error) { logs.push(row); note = "Could not undo: " + esc(error.message); draw(); }
+  if (error) { logs.splice(Math.min(i, logs.length), 0, row); note = "Could not remove: " + esc(error.message); draw(); }
  }
  draw();
 }
