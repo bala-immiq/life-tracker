@@ -183,6 +183,43 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .tl li::before{content:"";position:absolute;left:-25px;top:14px;width:12px;height:12px;border-radius:50%;background:#2b2537}
 .tl li.up::before{background:linear-gradient(135deg,#c81d77,#6710c2)}
 .tl li small{display:block;color:#a89fba;font-size:13px}
+.hyd.wide{max-width:720px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.cats{margin-top:12px}
+.ires{max-height:460px;overflow:auto;margin-top:4px;border-top:1px solid #221d2d}
+.fitem{border-bottom:1px solid #221d2d}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 2px;background:none;border:0;color:#f4effa;text-align:left;font:inherit;cursor:pointer}
+.frow b{display:block;font-weight:800}
+.frow small{display:block;color:#a89fba;font-size:13px}
+.frow .kc{flex:none;color:#ff8ac4;font-weight:800;font-size:14px}
+.fitem.open .frow b{color:#ff8ac4}
+.qty{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 2px 14px}
+.qty .qin{width:84px;min-height:40px}
+.qty .go{width:auto;margin:0;min-height:40px;padding:0 18px}
+.qty .pv{flex-basis:100%;color:#a89fba;font-size:13px}
+.big2{margin:8px 0 0;font:700 34px/1.1 Outfit,sans-serif}
+.big2 small{font:600 15px "Nunito Sans",sans-serif;color:#a89fba}
+.nrow{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.nrow .nb{height:8px;border-radius:4px;background:#2b2537;overflow:hidden}
+.nrow .nb i{display:block;height:100%;border-radius:4px}
+.nrow .nv{color:#a89fba;font-size:13px;text-align:right;white-space:nowrap}
+.mealh{display:flex;justify-content:space-between;font-weight:800;margin-bottom:4px}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #221d2d;font-size:15px}
+.lrow:last-child{border-bottom:0}
+.lrow small{color:#a89fba;font-size:13px}
+.otag{margin-left:6px;padding:1px 8px;border:1px solid #ffb36b66;border-radius:999px;color:#ffb36b;font-size:11px;font-weight:800;vertical-align:1px}
+.rm2{flex:none;min-height:34px;padding:0 10px;border:1px solid #2b2537;border-radius:8px;background:transparent;color:#ff8a7a;font:700 13px "Nunito Sans",sans-serif;cursor:pointer}
+.rm2:disabled{opacity:.4}
+.nset{display:grid;grid-template-columns:auto minmax(0,1fr) 110px;align-items:center;gap:8px 12px;margin-top:12px}
+.nset input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:#c81d77}
+.nset input[type=number]{min-height:40px}
+.cfgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.tip{padding:10px 0;border-bottom:1px solid #221d2d}
+.tip:last-child{border-bottom:0}
+.tip b{display:block}
+.tip span{color:#a89fba;font-size:14px}
+.up2{color:#7fe0a8}.down2{color:#ff8a7a}
+@media(max-width:480px){.cfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nrow{grid-template-columns:86px minmax(0,1fr) auto}.big2{font-size:30px}}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 </style>
@@ -283,13 +320,14 @@ const ROUTES = {
  "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration", view: "hyd" },
  "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene", view: "hyg" },
  "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity", view: "act" },
- "health-physical-intake": { t: "Intake", d: "Food and nutrition.", icon: "intake" },
+ "health-physical-intake": { t: "Intake", d: "Food and nutrition.", icon: "intake", view: "intk" },
  wealth: { t: "Wealth", d: "Spending, savings, debt and building wealth." },
  skill: { t: "Skill", d: "Hard skills and soft skills on the way to spatial computing." },
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
  settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
- "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake"] },
+ "settings-health-intake": { t: "Intake", d: "Nutrient targets, outside food and your own foods.", icon: "intake", view: "intset" },
  "settings-health-activity": { t: "Activity", d: "Exercises, daily targets and level-up steps.", icon: "activity", view: "actset" },
  "settings-health-hygiene": { t: "Hygiene", d: "Daily targets for brush, bath and motion.", icon: "hygiene", view: "hygset" },
  "settings-health-hydration": { t: "Hydration", d: "Amount per tap, daily goal and levels.", icon: "hydration", view: "hydset" }};
@@ -321,6 +359,7 @@ async function loadSettings() {
  SET = (data && data.data) || {};
  HS = Object.assign({}, DEF, SET.hydration || {});
  HG = Object.assign({}, HDEF, SET.hygiene || {});
+ IN = mkIN(SET.intake);
 }
 const metOf = c => HITEMS.filter(i => (c[i.k] || 0) >= HG[i.k]).length;
 
@@ -578,6 +617,319 @@ function abars(list, range, W, U) {
  if (path) s += '<path d="' + path + '" fill="none" stroke="#ff8ac4" stroke-width="2" stroke-dasharray="5 4"/>';
  return '<div class="chart">' + s + '</svg></div>';
 }
+const NUT = [
+ { k: "kcal", t: "Calories", u: "kcal", type: "range", def: 2110 },
+ { k: "prot", t: "Protein", u: "g", type: "min", def: 54 },
+ { k: "carb", t: "Carbs", u: "g", type: "range", def: 290 },
+ { k: "fat", t: "Fat", u: "g", type: "max", def: 70 },
+ { k: "fib", t: "Fibre", u: "g", type: "min", def: 30 },
+ { k: "ca", t: "Calcium", u: "mg", type: "min", def: 1000 },
+ { k: "fe", t: "Iron", u: "mg", type: "min", def: 19 },
+ { k: "mg", t: "Magnesium", u: "mg", type: "min", def: 440 },
+ { k: "k", t: "Potassium", u: "mg", type: "min", def: 3510 },
+ { k: "na", t: "Sodium", u: "mg", type: "max", def: 2000 },
+ { k: "zn", t: "Zinc", u: "mg", type: "min", def: 17 },
+ { k: "va", t: "Vitamin A", u: "µg", type: "min", def: 1000 },
+ { k: "vc", t: "Vitamin C", u: "mg", type: "min", def: 80 },
+ { k: "fol", t: "Folate", u: "µg", type: "min", def: 300 },
+ { k: "b12", t: "Vitamin B12", u: "µg", type: "min", def: 2.5 }];
+const NK = NUT.map(x => x.k);
+const TIPS = {
+ prot: "Sundal, egg, dal, adai, groundnuts, sprouts.",
+ fib: "Kambu or ragi koozh, sundal, guava, keerai, kootu.",
+ ca: "Ragi (kali, dosa, malt), ellu urundai, keerai, almonds.",
+ fe: "Keerai, kambu koozh, sundal, ellu urundai, dates.",
+ mg: "Ragi, kambu, groundnuts, keerai, almonds.",
+ k: "Banana, tender coconut, keerai, sambar, guava.",
+ zn: "Kambu, sundal, groundnuts, egg, ellu.",
+ va: "Keerai, carrot salad, papaya, mango, egg.",
+ vc: "Guava, orange, papaya, lemon juice, tomato.",
+ fol: "Sundal, keerai, dal, sprouts, orange.",
+ b12: "Egg is your main source. B12 is hard to get without dairy or meat, so ask a doctor whether you need a supplement.",
+ kcal: "Add a proper meal, not just snacks.",
+ carb: "Rice, idli, dosa, chapati or fruit.",
+ fat: "Fewer fried items like vada, bajji, poori and parotta.",
+ na: "Less outside food, pickles and salty snacks."};
+// [id, name, serving, category, search words, kcal, protein g, carbs g, fat g, fibre g, calcium mg, iron mg, magnesium mg, potassium mg, sodium mg, zinc mg, vitamin A µg, vitamin C mg, folate µg, B12 µg]
+const FOODS_RAW = [
+ ["idli", "Idli", "1 piece", "Tiffin", "idly", 58, 2, 12, 0.2, 0.6, 8, 0.4, 10, 40, 120, 0.3, 0, 0, 8, 0],
+ ["dosa", "Dosa (plain)", "1 dosa", "Tiffin", "dosai thosai", 135, 3.5, 21, 4, 1, 12, 0.8, 18, 70, 190, 0.5, 0, 0, 12, 0],
+ ["masaladosa", "Masala dosa", "1 dosa", "Tiffin", "dosai", 300, 6, 42, 12, 3, 30, 1.6, 40, 380, 450, 0.9, 10, 8, 25, 0],
+ ["ravadosa", "Rava dosa", "1 dosa", "Tiffin", "dosai", 180, 3.5, 25, 7, 1, 15, 0.8, 15, 60, 220, 0.4, 0, 1, 10, 0],
+ ["eggdosa", "Egg dosa", "1 dosa", "Tiffin", "muttai dosai", 210, 9, 21, 10, 1, 35, 1.6, 22, 130, 300, 1, 75, 0, 32, 0.55],
+ ["uthappam", "Onion uthappam", "1 piece", "Tiffin", "uttapam oothappam", 200, 5, 32, 6, 2, 20, 1, 25, 150, 280, 0.6, 5, 3, 18, 0],
+ ["ragidosa", "Ragi dosa", "1 dosa", "Tiffin", "kezhvaragu kelvaragu", 130, 3, 22, 3.5, 2.5, 110, 1.3, 45, 130, 180, 0.6, 0, 0, 10, 0],
+ ["adai", "Adai", "1 adai", "Tiffin", "", 220, 9, 30, 7, 4, 40, 2.5, 60, 300, 300, 1.2, 10, 2, 60, 0],
+ ["pongal", "Ven pongal", "1 cup", "Tiffin", "khara pongal", 330, 9, 45, 12, 2.5, 30, 1.5, 50, 220, 450, 1.2, 40, 0, 35, 0.05],
+ ["upma", "Rava upma", "1 cup", "Tiffin", "uppuma", 250, 6, 36, 9, 2, 20, 1.2, 25, 120, 420, 0.6, 20, 3, 20, 0],
+ ["chapati", "Chapati", "1 chapati", "Tiffin", "chappathi roti", 120, 3.5, 20, 3, 2.5, 12, 1.2, 35, 90, 120, 0.6, 0, 0, 12, 0],
+ ["poori", "Poori", "1 poori", "Tiffin", "puri", 140, 2.5, 14, 8, 1, 8, 0.8, 18, 50, 110, 0.4, 0, 0, 8, 0],
+ ["parotta", "Parotta", "1 parotta", "Tiffin", "porotta barotta", 300, 6, 40, 13, 1.5, 15, 1.2, 18, 80, 350, 0.5, 10, 0, 15, 0],
+ ["kothu", "Kothu parotta (egg)", "1 plate", "Tiffin", "kottu", 550, 18, 60, 26, 3, 50, 2.5, 35, 300, 1000, 1.5, 60, 6, 30, 0.4],
+ ["idiyappam", "Idiyappam", "1 piece", "Tiffin", "string hoppers", 50, 1, 11, 0.1, 0.3, 3, 0.2, 6, 20, 60, 0.2, 0, 0, 2, 0],
+ ["appam", "Appam", "1 appam", "Tiffin", "aappam", 120, 2, 22, 2.5, 1, 6, 0.4, 15, 60, 150, 0.3, 0, 0, 5, 0],
+ ["ragikali", "Ragi kali / koozh", "1 cup", "Tiffin", "kezhvaragu kelvaragu koozh kool", 180, 4, 38, 0.8, 6, 190, 2, 70, 230, 250, 1, 0, 0, 10, 0],
+ ["kambukoozh", "Kambu koozh", "1 cup", "Tiffin", "pearl millet kool", 170, 5, 32, 2.5, 4, 20, 3, 60, 150, 250, 1.4, 0, 0, 20, 0],
+ ["rice", "White rice", "1 cup cooked", "Rice", "sadham saadam satham", 195, 4, 43, 0.4, 0.6, 10, 0.3, 18, 50, 2, 0.7, 0, 0, 5, 0],
+ ["lemonrice", "Lemon rice", "1 cup", "Rice", "elumichai sadham", 300, 5, 48, 10, 1.5, 20, 1, 25, 90, 400, 0.9, 0, 5, 10, 0],
+ ["puliyodarai", "Tamarind rice", "1 cup", "Rice", "puliyodharai puli sadham", 330, 5, 50, 12, 2, 30, 1.5, 30, 150, 500, 0.9, 0, 0, 10, 0],
+ ["tomatorice", "Tomato rice", "1 cup", "Rice", "thakkali sadham", 280, 4.5, 46, 9, 2, 20, 1, 25, 200, 420, 0.8, 30, 8, 15, 0],
+ ["vegbiryani", "Veg biryani", "1 cup", "Rice", "briyani", 330, 7, 48, 12, 3, 40, 1.5, 35, 250, 550, 1, 60, 6, 25, 0],
+ ["chickenbiryani", "Chicken biryani", "1 plate", "Rice", "briyani", 550, 25, 65, 20, 2, 50, 2.5, 50, 450, 900, 3, 40, 4, 25, 0.4],
+ ["sambar", "Sambar", "1 cup", "Curry", "sambhar", 130, 6, 18, 4, 4, 50, 1.8, 40, 350, 450, 0.8, 60, 10, 60, 0],
+ ["rasam", "Rasam", "1 cup", "Curry", "saaru", 50, 1.5, 7, 2, 1, 15, 0.6, 12, 200, 450, 0.2, 20, 8, 10, 0],
+ ["vathakuzhambu", "Vatha kuzhambu", "½ cup", "Curry", "vathal kulambu", 110, 1.5, 9, 8, 2, 25, 1, 15, 150, 500, 0.3, 10, 2, 5, 0],
+ ["karakuzhambu", "Kara kuzhambu", "1 cup", "Curry", "kulambu", 140, 3, 14, 8, 3, 40, 1.2, 25, 300, 500, 0.5, 50, 8, 20, 0],
+ ["kootu", "Kootu", "1 cup", "Curry", "koottu", 150, 6, 18, 6, 5, 60, 1.5, 40, 350, 350, 0.8, 80, 10, 50, 0],
+ ["dal", "Dal / paruppu", "1 cup", "Curry", "paruppu kadaiyal", 180, 9, 25, 5, 5, 35, 2, 50, 350, 350, 1.2, 10, 3, 100, 0],
+ ["channa", "Channa masala", "1 cup", "Curry", "chana kondakadalai", 260, 11, 32, 10, 9, 70, 3.5, 70, 450, 500, 2, 20, 8, 150, 0],
+ ["kurma", "Veg kurma", "1 cup", "Curry", "korma kuruma", 200, 4, 16, 14, 4, 40, 1.2, 35, 300, 450, 0.6, 120, 10, 25, 0],
+ ["chickencurry", "Chicken curry", "1 cup", "Egg & chicken", "kozhi kuzhambu", 280, 25, 6, 17, 1, 30, 1.8, 35, 400, 600, 2.5, 50, 3, 15, 0.4],
+ ["chicken65", "Chicken 65 / fry", "100 g", "Egg & chicken", "kozhi varuval", 290, 22, 10, 18, 0.5, 20, 1.3, 25, 280, 700, 1.8, 20, 1, 8, 0.3],
+ ["boiledegg", "Boiled egg", "1 egg", "Egg & chicken", "muttai avitha", 78, 6.3, 0.6, 5.3, 0, 25, 0.9, 5, 63, 62, 0.5, 75, 0, 22, 0.55],
+ ["omelette", "Omelette", "1 egg", "Egg & chicken", "muttai omlet", 120, 6.5, 1.5, 9.5, 0.3, 30, 1, 7, 90, 200, 0.6, 80, 2, 24, 0.55],
+ ["eggcurry", "Egg curry", "1 egg + gravy", "Egg & chicken", "muttai kuzhambu", 180, 7, 6, 14, 1, 35, 1.3, 15, 200, 450, 0.7, 100, 4, 28, 0.55],
+ ["poriyal", "Poriyal (beans, cabbage)", "1 cup", "Side", "thoran", 90, 2.5, 9, 5, 3.5, 45, 0.9, 25, 220, 250, 0.3, 40, 15, 35, 0],
+ ["keerai", "Keerai poriyal / masiyal", "1 cup", "Side", "spinach greens keerai kootu", 80, 4, 6, 4.5, 3, 250, 2.5, 80, 450, 200, 0.6, 400, 20, 100, 0],
+ ["potato", "Potato fry", "1 cup", "Side", "urulai kizhangu", 200, 2.5, 25, 10, 2.5, 12, 0.8, 28, 450, 300, 0.4, 0, 12, 18, 0],
+ ["avial", "Avial", "1 cup", "Side", "aviyal", 180, 3, 12, 13, 4, 50, 1, 35, 350, 280, 0.5, 120, 15, 30, 0.05],
+ ["salad", "Veg salad (carrot, cucumber)", "1 cup", "Side", "", 35, 1, 7, 0.2, 2.2, 25, 0.4, 15, 250, 30, 0.3, 300, 8, 20, 0],
+ ["sprouts", "Sprouts salad", "1 cup", "Side", "mulai payaru", 60, 4.5, 8, 0.5, 3, 20, 1.2, 30, 220, 100, 0.6, 15, 15, 70, 0],
+ ["coconutchutney", "Coconut chutney", "2 tbsp", "Chutney", "thengai chutni", 90, 1.5, 3, 8, 2, 6, 0.4, 12, 90, 150, 0.3, 0, 0, 5, 0],
+ ["tomatochutney", "Tomato chutney", "2 tbsp", "Chutney", "thakkali chutni", 45, 0.6, 4, 3, 0.8, 6, 0.3, 6, 100, 180, 0.1, 15, 5, 5, 0],
+ ["peanutchutney", "Groundnut chutney", "2 tbsp", "Chutney", "verkadalai kadalai peanut chutni", 110, 4, 4, 9, 1.5, 15, 0.5, 30, 120, 160, 0.6, 0, 0, 20, 0],
+ ["mintchutney", "Mint / coriander chutney", "2 tbsp", "Chutney", "pudina kothamalli chutni", 30, 1, 3, 1.5, 1, 25, 0.8, 10, 90, 150, 0.1, 40, 8, 15, 0],
+ ["medu", "Medu vada", "1 vada", "Snack", "ulundu vadai vadai", 140, 4.5, 14, 8, 2, 15, 1, 25, 120, 150, 0.5, 0, 0, 30, 0],
+ ["masalavada", "Masala vada", "1 vada", "Snack", "paruppu vadai vadai", 150, 5, 14, 8, 3, 20, 1.4, 30, 160, 160, 0.6, 0, 0, 40, 0],
+ ["sundal", "Sundal (channa)", "1 cup", "Snack", "kondakadalai", 200, 10, 28, 5, 8, 60, 3, 60, 350, 250, 1.7, 10, 3, 170, 0],
+ ["bajji", "Bajji", "1 piece", "Snack", "bhajji pakoda", 90, 1.5, 9, 5.5, 1, 8, 0.5, 10, 80, 120, 0.2, 0, 3, 8, 0],
+ ["samosa", "Samosa", "1 piece", "Snack", "", 260, 4, 30, 14, 2.5, 20, 1.3, 20, 220, 400, 0.5, 0, 5, 15, 0],
+ ["murukku", "Murukku", "2 small", "Snack", "", 150, 3, 17, 8, 1.2, 15, 0.8, 20, 60, 200, 0.4, 0, 0, 10, 0],
+ ["biscuit", "Biscuits (Marie)", "2 biscuits", "Snack", "", 65, 1, 11, 1.8, 0.3, 10, 0.4, 4, 20, 60, 0.1, 0, 0, 2, 0],
+ ["peanuts", "Roasted groundnuts", "1 handful (30 g)", "Nuts & seeds", "verkadalai kadalai peanut", 170, 7.5, 5, 14, 2.5, 20, 0.7, 50, 200, 5, 1, 0, 0, 40, 0],
+ ["almonds", "Almonds", "10 almonds", "Nuts & seeds", "badam", 70, 2.6, 2.5, 6, 1.5, 32, 0.5, 33, 85, 0, 0.4, 0, 0, 6, 0],
+ ["ellu", "Ellu urundai", "1 ball", "Nuts & seeds", "sesame til", 120, 3, 13, 7, 2, 220, 2.5, 70, 100, 5, 1.2, 0, 0, 20, 0],
+ ["chikki", "Groundnut chikki", "1 bar", "Nuts & seeds", "kadalai mittai", 120, 3.5, 14, 6.5, 1.2, 15, 0.8, 30, 100, 5, 0.5, 0, 0, 15, 0],
+ ["dates", "Dates", "3 dates", "Fruit", "pericham", 70, 0.6, 18, 0.1, 2, 15, 0.3, 13, 160, 1, 0.1, 0, 0, 5, 0],
+ ["banana", "Banana", "1 medium", "Fruit", "vazhaipazham pazham", 105, 1.3, 27, 0.3, 3, 6, 0.3, 32, 420, 1, 0.2, 4, 10, 24, 0],
+ ["apple", "Apple", "1 medium", "Fruit", "", 95, 0.5, 25, 0.3, 4.4, 11, 0.2, 9, 195, 2, 0.1, 5, 8, 5, 0],
+ ["orange", "Orange", "1 medium", "Fruit", "orange sathukudi", 60, 1.2, 15, 0.2, 3, 50, 0.1, 13, 230, 0, 0.1, 15, 60, 40, 0],
+ ["guava", "Guava", "1 medium", "Fruit", "koyya", 68, 2.6, 14, 1, 5.4, 18, 0.3, 22, 420, 2, 0.2, 30, 210, 50, 0],
+ ["papaya", "Papaya", "1 cup", "Fruit", "pappali", 60, 0.7, 16, 0.4, 2.5, 30, 0.4, 30, 260, 12, 0.1, 70, 90, 55, 0],
+ ["mango", "Mango", "1 cup", "Fruit", "maambazham", 100, 1.4, 25, 0.6, 2.6, 18, 0.3, 16, 280, 2, 0.1, 90, 60, 70, 0],
+ ["watermelon", "Watermelon", "1 cup", "Fruit", "tharpoosani", 46, 0.9, 11.5, 0.2, 0.6, 10, 0.4, 15, 170, 2, 0.1, 40, 12, 4, 0],
+ ["pomegranate", "Pomegranate", "½ cup", "Fruit", "maadhulai", 72, 1.5, 16, 1, 3.5, 9, 0.3, 10, 205, 3, 0.3, 0, 9, 33, 0],
+ ["tea", "Tea (milk, sugar)", "1 cup", "Drink", "chai tea", 70, 1.8, 10, 2, 0, 60, 0.1, 8, 90, 25, 0.2, 15, 0, 3, 0.2],
+ ["coffee", "Filter coffee (milk, sugar)", "1 cup", "Drink", "kaapi", 80, 2, 11, 2.5, 0, 70, 0.1, 12, 150, 30, 0.2, 18, 0, 4, 0.2],
+ ["blacktea", "Black / lemon tea (sugar)", "1 cup", "Drink", "chai", 20, 0, 5, 0, 0, 2, 0, 3, 40, 3, 0, 0, 1, 3, 0],
+ ["blackcoffee", "Black coffee (sugar)", "1 cup", "Drink", "kaapi", 25, 0.3, 5, 0, 0, 3, 0.1, 7, 100, 3, 0, 0, 0, 2, 0],
+ ["lemonjuice", "Lemon juice (sugar)", "1 glass", "Drink", "elumichai", 60, 0.1, 15, 0, 0.2, 5, 0, 3, 50, 5, 0, 0, 15, 5, 0],
+ ["coconutwater", "Tender coconut water", "1 coconut", "Drink", "elaneer ilaneer", 45, 0.5, 9, 0.5, 1, 50, 0.6, 50, 600, 250, 0.2, 0, 5, 5, 0],
+ ["ragimalt", "Ragi malt (water, jaggery)", "1 glass", "Drink", "ragi kanji", 130, 2.5, 28, 0.5, 3, 120, 1.5, 40, 150, 10, 0.6, 0, 0, 6, 0],
+ ["kesari", "Kesari", "1 cup", "Sweet", "rava kesari", 300, 3, 45, 12, 0.8, 15, 0.6, 10, 50, 50, 0.3, 60, 0, 8, 0],
+ ["sweetpongal", "Sweet pongal", "1 cup", "Sweet", "sakkarai pongal", 400, 6, 65, 13, 2, 40, 1.8, 35, 200, 30, 0.9, 50, 0, 20, 0],
+ ["curdrice", "Curd rice", "1 cup", "Dairy", "thayir sadham", 220, 6, 35, 6, 0.5, 130, 0.4, 25, 220, 350, 0.8, 30, 1, 12, 0.3],
+ ["curd", "Curd", "1 cup", "Dairy", "thayir yogurt", 100, 5, 7, 6, 0, 200, 0.1, 18, 230, 70, 0.9, 50, 1, 12, 0.6],
+ ["buttermilk", "Buttermilk", "1 glass", "Dairy", "mor moru", 40, 3, 4, 1, 0, 110, 0.1, 10, 150, 250, 0.4, 10, 1, 5, 0.3],
+ ["milk", "Milk", "1 glass", "Dairy", "paal", 130, 6.5, 9.5, 7, 0, 240, 0.1, 22, 300, 90, 0.8, 90, 0, 10, 0.9]];
+const FOODS = FOODS_RAW.map(r => { const n = {}; NK.forEach((k, i) => { n[k] = r[5 + i]; }); return { key: "b:" + r[0], name: r[1], serving: r[2], cat: r[3], alias: r[4], n }; });
+const FCATS = ["Tiffin", "Rice", "Curry", "Side", "Chutney", "Snack", "Nuts & seeds", "Fruit", "Drink", "Egg & chicken", "Sweet", "Dairy"];
+const MEALS = [["breakfast", "Breakfast"], ["lunch", "Lunch"], ["snack", "Snack"], ["dinner", "Dinner"]];
+const mkIN = s => {
+ s = s || {}; const tg = {};
+ NUT.forEach(x => { tg[x.k] = s.tg && Number(s.tg[x.k]) > 0 ? Number(s.tg[x.k]) : x.def; });
+ return { tg, hide: Array.isArray(s.hide) ? s.hide.filter(k => NK.includes(k)) : [], out_fat: s.out_fat >= 0 ? Number(s.out_fat) : 30, out_na: s.out_na >= 0 ? Number(s.out_na) : 30 };
+};
+let IN = mkIN(), CF = [], cfP = null;
+async function loadCF() {
+ const r = await sb.from("custom_foods").select("id,name,serving,cat,n").order("name");
+ if (r.error) throw r.error;
+ CF = r.data.map(x => { const n = {}; NK.forEach(k => { n[k] = Number(x.n[k]) || 0; }); return { key: "c:" + x.id, id: x.id, name: x.name, serving: x.serving, cat: x.cat, alias: "", n, custom: true }; });
+}
+function getCF(force) {
+ if (force || !cfP) { const p = loadCF(); cfP = p; p.catch(() => { if (cfP === p) cfP = null; }); }
+ return cfP;
+}
+const shownN = () => NUT.filter(x => !IN.hide.includes(x.k));
+const nMet = (x, v) => { const t = IN.tg[x.k]; return x.type === "min" ? v >= t : x.type === "max" ? v <= t : v >= 0.85 * t && v <= 1.1 * t; };
+const lvR = r => r >= 0.9 ? 3 : r >= 0.7 ? 2 : r >= 0.5 ? 1 : 0;
+const fu = (v, u) => u === "µg" || Math.abs(v) < 10 ? (Math.round(v * 10) / 10).toLocaleString("en-IN") : fmt(v);
+function entryN(f, qty, place) {
+ const n = {}; NK.forEach(k => { n[k] = (f.n[k] || 0) * qty; });
+ if (place === "outside") { const f0 = n.fat; n.fat = f0 * (1 + IN.out_fat / 100); n.kcal += (n.fat - f0) * 9; n.na *= 1 + IN.out_na / 100; }
+ NK.forEach(k => { n[k] = Math.round(n[k] * 100) / 100; });
+ return n;
+}
+const sumN = list => { const t = {}; NK.forEach(k => { t[k] = 0; }); list.forEach(x => NK.forEach(k => { t[k] += Number(x.n[k]) || 0; })); return t; };
+function nrow(x, v) {
+ const t = IN.tg[x.k], p = t ? v / t * 100 : 0;
+ const col = x.type === "max" ? (v > t ? "#ff8a7a" : "#ff5fb0") : x.type === "range" ? (p > 110 ? "#ff8a7a" : p >= 85 ? "#ff5fb0" : "#8a3fd0") : (p >= 100 ? "#ff5fb0" : "#8a3fd0");
+ return '<div class="nrow"><span>' + x.t + '</span><div class="nb"><i style="width:' + Math.min(100, p).toFixed(1) + '%;background:' + col + '"></i></div><span class="nv">' + fu(v, x.u) + ' / ' + fu(t, x.u) + ' ' + x.u + '</span></div>';
+}
+const NLEG = '<div class="legend"><span><i style="background:#ff5fb0"></i>On target</span><span><i style="background:#8a3fd0"></i>Below</span><span><i style="background:#ff8a7a"></i>Too much</span></div>';
+
+async function vIntake(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ try { await getCF(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load your foods: ' + esc(err.message) + '</p>'; return; }
+ const day = today();
+ const { data, error } = await sb.from("intake_logs").select("id,meal,food_name,qty,place,n").eq("day", day).order("created_at");
+ if (g !== gen) return;
+ if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
+ const logs = data || [];
+ let meal = null, place = "home", q = "", cat = "All", open = null, qty = 1, msg = "";
+ const all = () => FOODS.concat(CF);
+ el.innerHTML = '<div class="hyd wide"><div class="box center" id="isum"></div>' +
+  '<div class="box"><b>Add food</b><p class="muted" style="margin:2px 0 10px">Pick the meal, then tap each food on its own.</p>' +
+  '<div class="ctl"><div class="seg wrap" id="imeal">' + MEALS.map(m => '<button type="button" data-meal="' + m[0] + '" aria-pressed="false">' + m[1] + '</button>').join("") + '</div>' +
+  '<div class="seg" id="iplace"><button type="button" data-place="home" class="on" aria-pressed="true">Home</button><button type="button" data-place="outside" aria-pressed="false">Outside</button></div></div>' +
+  '<input id="iq" type="search" placeholder="Search food: idli, sambar, vada…" autocomplete="off" aria-label="Search food">' +
+  '<div class="seg wrap cats" id="icat"></div><p class="msg err" id="imsg" role="status"></p><div class="ires" id="ires"></div></div>' +
+  '<div id="ilog"></div><div class="box"><b>Nutrients today</b><div id="inut"></div>' + NLEG + '<p class="muted"><a class="link" href="#settings-health-intake">Change targets or add your own foods</a></p></div></div>';
+ const setMsg = t => { msg = t; $("imsg").textContent = t; };
+ const drawSum = () => {
+  const tot = sumN(logs), sh = shownN(), m = sh.filter(x => nMet(x, tot[x.k])).length, lv = logs.length ? lvR(m / sh.length) : 0;
+  $("isum").innerHTML = '<span class="status st-' + lv + '">' + LV[lv] + '</span><p class="big2">' + fmt(tot.kcal) + ' <small>of ' + fmt(IN.tg.kcal) + ' kcal</small></p><p class="muted">' + m + ' of ' + sh.length + ' nutrients on target · Protein ' + fu(tot.prot, "g") + ' g · Fibre ' + fu(tot.fib, "g") + ' g</p>';
+  $("inut").innerHTML = sh.map(x => nrow(x, tot[x.k])).join("");
+ };
+ const drawLog = () => {
+  $("ilog").innerHTML = MEALS.map(m => {
+   const list = logs.filter(x => x.meal === m[0]);
+   if (!list.length) return "";
+   const kc = list.reduce((s, x) => s + Number(x.n.kcal), 0);
+   return '<div class="box"><div class="mealh"><span>' + m[1] + '</span><span>' + fmt(kc) + ' kcal</span></div>' + list.map(x => '<div class="lrow"><span>' + esc(x.food_name) + ' × ' + num(Number(x.qty)) + (x.place === "outside" ? '<span class="otag">Outside</span>' : '') + '<br><small>' + fmt(Number(x.n.kcal)) + ' kcal · ' + fu(Number(x.n.prot), "g") + ' g protein</small></span><button class="rm2" type="button" data-rm="' + logs.indexOf(x) + '"' + (x.id ? '' : ' disabled') + ' aria-label="Remove ' + esc(x.food_name) + '">Remove</button></div>').join("") + '</div>';
+  }).join("");
+  $("ilog").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => remove(logs[+b.dataset.rm]));
+ };
+ const drawCats = () => {
+  const cats = ["All"].concat(FCATS.filter(c => all().some(f => f.cat === c)), CF.length ? ["My foods"] : []);
+  $("icat").innerHTML = cats.map(c => '<button type="button" data-cat="' + esc(c) + '"' + (c === cat ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(c) + '</button>').join("");
+  $("icat").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { cat = b.dataset.cat; open = null; drawCats(); drawRes(); });
+ };
+ const drawRes = () => {
+  const s = q.trim().toLowerCase();
+  const list = all().filter(f => (cat === "All" || (cat === "My foods" ? f.custom : f.cat === cat)) && (!s || (f.name + " " + f.alias).toLowerCase().includes(s))).slice(0, 60);
+  $("ires").innerHTML = list.length ? list.map(f => {
+   const isOpen = open === f.key, pv = isOpen ? entryN(f, qty, place) : null;
+   return '<div class="fitem' + (isOpen ? ' open' : '') + '"><button class="frow" type="button" data-f="' + esc(f.key) + '" aria-expanded="' + isOpen + '"><span><b>' + esc(f.name) + '</b><small>' + esc(f.serving) + ' · ' + esc(f.custom ? "My food" : f.cat) + '</small></span><span class="kc">' + fmt(f.n.kcal) + ' kcal</span></button>' +
+    (isOpen ? '<div class="qty"><div class="seg">' + [0.5, 1, 1.5, 2, 3].map(v => '<button type="button" data-q="' + v + '"' + (v === qty ? ' class="on"' : '') + '>' + (v === 0.5 ? "½" : v === 1.5 ? "1½" : v) + '</button>').join("") + '</div><input class="qin" type="number" inputmode="decimal" min="0.25" max="20" step="0.25" value="' + qty + '" aria-label="Quantity"><button class="go" type="button" data-add="' + esc(f.key) + '">Add' + (meal ? ' to ' + MEALS.find(m => m[0] === meal)[1] : '') + '</button><span class="pv">' + num(qty) + ' × ' + esc(f.serving) + (place === "outside" ? ', outside' : '') + ' ≈ ' + fmt(pv.kcal) + ' kcal · ' + fu(pv.prot, "g") + ' g protein · ' + fu(pv.ca, "mg") + ' mg calcium</span></div>' : '') + '</div>';
+  }).join("") : '<p class="muted">No food found. You can add it in Settings, under Intake.</p>';
+  $("ires").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { open = open === b.dataset.f ? null : b.dataset.f; qty = 1; drawRes(); });
+  $("ires").querySelectorAll("[data-q]").forEach(b => b.onclick = () => { qty = +b.dataset.q; drawRes(); });
+  const qi = $("ires").querySelector(".qin");
+  if (qi) qi.onchange = () => { const v = Number(qi.value); if (v > 0 && v <= 20) { qty = Math.round(v * 100) / 100; drawRes(); } else setMsg("Quantity should be between 0.25 and 20."); };
+  $("ires").querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(all().find(f => f.key === b.dataset.add)));
+ };
+ const drawAll = () => { drawSum(); drawLog(); };
+ async function add(f) {
+  if (!f) return;
+  if (!meal) { setMsg("Pick Breakfast, Lunch, Snack or Dinner first."); $("imeal").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+  if (today() !== day) return page();
+  const row = { id: null, meal, food_name: f.name, qty, place, n: entryN(f, qty, place) };
+  logs.push(row); setMsg(""); open = null; drawAll(); drawRes();
+  const r = await sb.from("intake_logs").insert({ day, meal, food_key: f.key, food_name: f.name, qty, place, n: row.n }).select("id").single();
+  if (g !== gen) return;
+  if (r.error) { logs.splice(logs.indexOf(row), 1); setMsg("Not saved: " + r.error.message); } else row.id = r.data.id;
+  drawAll();
+ }
+ async function remove(row) {
+  if (!row || !row.id) return;
+  const i = logs.indexOf(row); logs.splice(i, 1); setMsg(""); drawAll();
+  const r = await sb.from("intake_logs").delete().eq("id", row.id);
+  if (g !== gen) return;
+  if (r.error) { logs.splice(Math.min(i, logs.length), 0, row); setMsg("Could not remove: " + r.error.message); drawAll(); }
+ }
+ $("imeal").querySelectorAll("[data-meal]").forEach(b => b.onclick = () => {
+  meal = b.dataset.meal; setMsg("");
+  $("imeal").querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+  drawRes();
+ });
+ $("iplace").querySelectorAll("[data-place]").forEach(b => b.onclick = () => {
+  place = b.dataset.place;
+  $("iplace").querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+  drawRes();
+ });
+ $("iq").oninput = () => { q = $("iq").value; open = null; drawRes(); };
+ drawCats(); drawRes(); drawAll();
+}
+
+async function vIntSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ try { await getCF(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ const notes = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const KIND = { min: "at least", max: "at most", range: "around" };
+ const saveIN = async v => {
+  const next = Object.assign({}, SET, { intake: v });
+  const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+  if (error) throw error;
+  SET = next; IN = mkIN(v);
+ };
+ const cur = () => ({ tg: Object.assign({}, IN.tg), hide: IN.hide.slice(), out_fat: IN.out_fat, out_na: IN.out_na });
+ const run = async (id, ok, fn) => {
+  for (const k in notes) delete notes[k];
+  try { await fn(); notes[id] = [ok, "ok"]; } catch (err) { notes[id] = ["Could not save: " + (err.message || err), "err"]; }
+  if (g === gen) render();
+ };
+ const bad = (id, t) => { for (const k in notes) delete notes[k]; notes[id] = [t, "err"]; render(); };
+ const render = () => {
+  el.innerHTML = '<form class="box" id="ntf" novalidate><b class="exn">Daily nutrient targets</b><p class="muted">Defaults follow ICMR-NIN 2020 for an adult man with a desk job. Untick a nutrient to hide it from your page and dashboard.</p><div class="nset">' +
+   NUT.map(x => '<input type="checkbox" id="sh-' + x.k + '" name="sh-' + x.k + '"' + (IN.hide.includes(x.k) ? '' : ' checked') + '><label for="sh-' + x.k + '" style="margin:0">' + x.t + ' <small class="muted">(' + KIND[x.type] + ', ' + x.u + ')</small></label><input type="number" inputmode="decimal" min="0" step="any" name="tg-' + x.k + '" value="' + IN.tg[x.k] + '" aria-label="' + x.t + ' target in ' + x.u + '">').join("") +
+   '</div><div class="acts"><button class="go" type="submit">Save targets</button><button class="link" type="button" id="ntreset">Fill in ICMR defaults</button></div>' + note("tg") + '</form>' +
+   '<form class="box" id="otf" novalidate><b class="exn">Outside food</b><p class="muted">Hotel and kadai food usually has more oil and salt. Entries marked Outside get this much extra.</p><div class="grid2"><div><label for="ofat">Extra oil (fat), %</label><input id="ofat" name="f" type="number" inputmode="numeric" min="0" max="200" step="1" value="' + IN.out_fat + '"></div><div><label for="ona">Extra salt (sodium), %</label><input id="ona" name="s" type="number" inputmode="numeric" min="0" max="200" step="1" value="' + IN.out_na + '"></div></div><div class="acts"><button class="go" type="submit">Save</button></div>' + note("out") + '</form>' +
+   '<div class="box"><b class="exn">My foods</b><p class="muted">Foods you add here show up in search on the Intake page.</p>' + (CF.length ? CF.map(f => '<div class="lrow"><span>' + esc(f.name) + '<br><small>' + esc(f.serving) + ' · ' + fmt(f.n.kcal) + ' kcal · ' + fu(f.n.prot, "g") + ' g protein</small></span><button class="rm2" type="button" data-del="' + f.id + '">Delete</button></div>').join("") : '<p class="muted">No foods added yet.</p>') + note("del") +
+   '<form id="cff" novalidate style="margin-top:14px"><b>Add a food</b><div class="grid2"><div><label for="cfn">Name</label><input id="cfn" name="name" maxlength="60" placeholder="e.g. Kuzhi paniyaram" autocomplete="off"></div><div><label for="cfs">Serving</label><input id="cfs" name="serving" maxlength="40" placeholder="e.g. 4 pieces"></div></div><label for="cfc">Category</label><select id="cfc" name="cat">' + FCATS.concat(["Other"]).map(c => '<option>' + esc(c) + '</option>').join("") + '</select>' +
+   '<p class="muted">Values for one serving. Calories are needed. Leave the rest at 0 if you do not know them.</p><div class="cfgrid">' + NUT.map(x => '<div><label for="cf-' + x.k + '">' + x.t + ' (' + x.u + ')</label><input id="cf-' + x.k + '" name="n-' + x.k + '" type="number" inputmode="decimal" min="0" step="any" value="0"></div>').join("") + '</div><div class="acts"><button class="go" type="submit">Add food</button></div>' + note("cf") + '</form></div>';
+  const tf = $("ntf");
+  $("ntreset").onclick = () => { NUT.forEach(x => { tf.elements["tg-" + x.k].value = x.def; tf.elements["sh-" + x.k].checked = true; }); for (const k in notes) delete notes[k]; notes.tg = ["Defaults filled in. Tap Save targets to keep them.", ""]; const p = tf.querySelector(".msg"); p.textContent = notes.tg[0]; p.className = "msg"; };
+  tf.onsubmit = ev => {
+   ev.preventDefault();
+   const v = cur(); v.hide = [];
+   for (const x of NUT) {
+    const n = Number(tf.elements["tg-" + x.k].value);
+    if (tf.elements["tg-" + x.k].value === "" || !Number.isFinite(n) || n <= 0 || n > 100000) return bad("tg", x.t + ": enter a number above 0.");
+    v.tg[x.k] = Math.round(n * 100) / 100;
+    if (!tf.elements["sh-" + x.k].checked) v.hide.push(x.k);
+   }
+   if (v.hide.length === NUT.length) return bad("tg", "Keep at least one nutrient ticked.");
+   if (!(v.tg.carb * 4 < v.tg.kcal * 1.2)) return bad("tg", "Carbs look too high for your calorie target.");
+   tf.querySelector(".go").disabled = true;
+   run("tg", "Saved.", () => saveIN(v));
+  };
+  const of = $("otf");
+  of.onsubmit = ev => {
+   ev.preventDefault();
+   const f = Number(of.elements.f.value), s = Number(of.elements.s.value);
+   if (of.elements.f.value === "" || of.elements.s.value === "" || !(f >= 0 && f <= 200) || !(s >= 0 && s <= 200)) return bad("out", "Enter a % from 0 to 200.");
+   const v = cur(); v.out_fat = Math.round(f); v.out_na = Math.round(s);
+   of.querySelector(".go").disabled = true;
+   run("out", "Saved. New Outside entries use this.", () => saveIN(v));
+  };
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+   b.disabled = true;
+   run("del", "Deleted. Past entries keep their values.", async () => { const r = await sb.from("custom_foods").delete().eq("id", +b.dataset.del); if (r.error) throw r.error; await getCF(true); });
+  });
+  const cf = $("cff");
+  cf.onsubmit = ev => {
+   ev.preventDefault();
+   const name = cf.elements.name.value.trim().replace(/\s+/g, " "), serving = cf.elements.serving.value.trim(), catv = cf.elements.cat.value, n = {};
+   if (!name) return bad("cf", "Enter a name.");
+   if (!serving) return bad("cf", "Enter the serving, e.g. 1 cup.");
+   if (FOODS.concat(CF).some(f => f.name.toLowerCase() === name.toLowerCase())) return bad("cf", "A food with this name already exists.");
+   for (const x of NUT) {
+    const raw = cf.elements["n-" + x.k].value, v = raw === "" ? 0 : Number(raw);
+    if (!Number.isFinite(v) || v < 0 || v > 100000) return bad("cf", x.t + ": enter 0 or more.");
+    n[x.k] = Math.round(v * 100) / 100;
+   }
+   if (!(n.kcal > 0)) return bad("cf", "Enter the calories for one serving.");
+   cf.querySelector(".go").disabled = true;
+   run("cf", name + " added.", async () => { const r = await sb.from("custom_foods").insert({ name, serving, cat: catv, n }); if (r.error) throw r.error; await getCF(true); });
+  };
+ };
+ render();
+}
 function grid(list, range, W) {
  const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hygiene per day, last ' + range + ' days">';
@@ -662,9 +1014,9 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const [ra, rb, actErr, rc] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29))]);
+ const [ra, rb, actErr, rc, rd] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29))]);
  if (g !== gen) return;
- const error = ra.error || rb.error || actErr || rc.error, data = ra.data;
+ const error = ra.error || rb.error || actErr || rc.error || rd.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
  const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
  const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
@@ -689,6 +1041,16 @@ async function vDash(el, g) {
  ev.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
  const exs = EX.filter(e => e.tg.length && e.tg[0].d <= td);
  let selA = exs.length ? exs[0].id : null, rangeA = 7;
+ const iDay = {};
+ (rd.data || []).forEach(x => { const o = iDay[x.day] || (iDay[x.day] = { n: {}, out: 0, all: 0 }); NK.forEach(k => { o.n[k] = (o.n[k] || 0) + (Number(x.n[k]) || 0); }); const kc = Number(x.n.kcal) || 0; o.all += kc; if (x.place === "outside") o.out += kc; });
+ const shI = shownN(), metC = d => iDay[d] ? shI.filter(x => nMet(x, iDay[d].n[x.k] || 0)).length : 0;
+ const iT = iDay[td], iTm = metC(td), iLvT = iT ? lvR(iTm / shI.length) : 0;
+ const wk = from => { const ds = []; for (let i = from; i < from + 7; i++) { const d = daysAgo(i); if (iDay[d]) ds.push(d); } return ds; };
+ const w1 = wk(0), w2 = wk(7), avgOf = ds => { const a = {}; NK.forEach(k => { a[k] = ds.length ? ds.reduce((s, d) => s + (iDay[d].n[k] || 0), 0) / ds.length : 0; }); return a; };
+ const a7 = avgOf(w1), m1 = w1.length ? w1.reduce((s, d) => s + metC(d), 0) / w1.length : 0, m2 = w2.length ? w2.reduce((s, d) => s + metC(d), 0) / w2.length : 0;
+ const outAll = w1.reduce((s, d) => s + iDay[d].all, 0), outPct = outAll ? w1.reduce((s, d) => s + iDay[d].out, 0) / outAll * 100 : 0;
+ const lows = shI.filter(x => w1.length && ((x.type === "min" && a7[x.k] < 0.7 * IN.tg[x.k]) || (x.type === "max" && a7[x.k] > IN.tg[x.k]) || (x.type === "range" && (a7[x.k] < 0.75 * IN.tg[x.k] || a7[x.k] > 1.15 * IN.tg[x.k]))));
+ let iMode = "kcal", iRange = 7;
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -720,6 +1082,17 @@ async function vDash(el, g) {
     abars(hy.slice(-rangeA).map(x => ({ d: x.d, v: av(se, x.d), t: tOn(se, x.d) })), rangeA, Math.max(280, Math.min(900, el.clientWidth - 42)), UNIT[se.unit].u) +
     '<div class="legend"><span><i style="background:#ff5fb0"></i>Target hit</span><span><i style="background:#8a3fd0"></i>Below target</span><span><i class="dash"></i>Target</span></div></div>' : '') +
    '<div class="box"><b>Your journey</b>' + (ev.length ? '<ul class="tl">' + ev.slice(0, 15).map(x => '<li' + (x.up ? ' class="up"' : '') + '>' + esc(x.txt) + '<small>' + nice(x.d) + (x.d > td ? ' · planned' : '') + '</small></li>').join("") + '</ul>' : '<p class="muted">No exercises yet.</p>') + '</div>';
+  el.innerHTML += '<h2 class="sec dsec">Intake</h2><div class="kpis">' +
+   kpi("Today", fmt(iT ? iT.n.kcal : 0) + " kcal", "of " + fmt(IN.tg.kcal) + " kcal") + kpi("Nutrients on target", iTm + " of " + shI.length, LV[iLvT], iLvT) +
+   kpi("7-day average", w1.length ? fmt(a7.kcal) + " kcal" : "–", w1.length ? w1.length + (w1.length === 1 ? " day" : " days") + " logged" : "nothing logged yet") + kpi("Outside food", w1.length ? Math.round(outPct) + "%" : "–", "of calories, 7 days") + '</div>' +
+   '<div class="box"><div class="row"><div class="seg">' + [["kcal", "Calories"], ["met", "Nutrients on target"]].map(m => '<button type="button" data-im="' + m[0] + '"' + (iMode === m[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m[1] + '</button>').join("") + '</div><div class="seg">' + [7, 30].map(n => '<button type="button" data-ir="' + n + '"' + (iRange === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+   abars(hy.slice(-iRange).map(x => ({ d: x.d, v: iMode === "kcal" ? (iDay[x.d] ? iDay[x.d].n.kcal : 0) : metC(x.d), t: iMode === "kcal" ? IN.tg.kcal : shI.length })), iRange, Math.max(280, Math.min(900, el.clientWidth - 42)), iMode === "kcal" ? "kcal" : "nutrients") +
+   '<div class="legend"><span><i style="background:#ff5fb0"></i>Target reached</span><span><i style="background:#8a3fd0"></i>Below target</span><span><i class="dash"></i>Target</span></div></div>' +
+   '<div class="box"><b>Your improvement</b><p class="big2">' + (w2.length ? m2.toFixed(1) + ' → ' : '') + m1.toFixed(1) + ' <small>nutrients on target per day</small></p><p class="muted">' + (!w1.length ? 'Log your food to see this.' : !w2.length ? 'This week. Next week you will see last week next to it.' : m1 > m2 ? '<span class="up2">▲ Better than last week.</span>' : m1 < m2 ? '<span class="down2">▼ Lower than last week.</span>' : 'Same as last week.') + '</p></div>' +
+   '<div class="box"><b>Nutrients, 7-day average</b>' + (w1.length ? shI.slice().sort((a, b) => (a.type === "max" ? 9 : a7[a.k] / IN.tg[a.k]) - (b.type === "max" ? 9 : a7[b.k] / IN.tg[b.k])).map(x => nrow(x, a7[x.k])).join("") + NLEG : '<p class="muted">Nothing logged in the last 7 days.</p>') + '</div>' +
+   (w1.length ? '<div class="box"><b>Focus this week</b>' + (lows.length ? lows.sort((a, b) => (a.type === "max" ? -1 : a7[a.k] / IN.tg[a.k]) - (b.type === "max" ? -1 : a7[b.k] / IN.tg[b.k])).slice(0, 5).map(x => '<div class="tip"><b>' + x.t + ': ' + (x.type === "max" || (x.type === "range" && a7[x.k] > IN.tg[x.k]) ? 'too high' : 'low') + ', ' + Math.round(a7[x.k] / IN.tg[x.k] * 100) + '% of target</b><span>' + TIPS[x.k] + '</span></div>').join("") : '<p class="muted">No big gaps this week. Keep it up!</p>') + '</div>' : '');
+  el.querySelectorAll(".seg button[data-im]").forEach(b => b.onclick = () => { iMode = b.dataset.im; draw(); });
+  el.querySelectorAll(".seg button[data-ir]").forEach(b => b.onclick = () => { iRange = +b.dataset.ir; draw(); });
   el.querySelectorAll(".seg button[data-x]").forEach(b => b.onclick = () => { selA = +b.dataset.x; draw(); });
   el.querySelectorAll(".seg button[data-a]").forEach(b => b.onclick = () => { rangeA = +b.dataset.a; draw(); });
   el.querySelectorAll(".seg button[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; draw(); });
@@ -778,7 +1151,7 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet };
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
@@ -811,9 +1184,9 @@ function show(session) {
  $("app").classList.toggle("hide", !session);
  document.body.classList.toggle("in", !!session);
  if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = $("who2").textContent = "Signed in as " + n;
-  if (uid !== u.id) { uid = u.id; actP = null; EX = []; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
+  if (uid !== u.id) { uid = u.id; actP = null; EX = []; cfP = null; CF = []; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
   page(); }
- else { uid = null; actP = null; EX = []; setDrawer(false); document.title = "Life Tracker"; }
+ else { uid = null; actP = null; EX = []; cfP = null; CF = []; setDrawer(false); document.title = "Life Tracker"; }
 }
 $("t-in").onclick = () => setMode("in");
 $("t-up").onclick = () => setMode("up");
