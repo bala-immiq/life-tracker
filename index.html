@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09080d">
+<title>Life Tracker · Coming soon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;background:radial-gradient(800px 420px at 10% 0%,#c81d7733,transparent 70%),radial-gradient(800px 480px at 90% 100%,#6710c233,transparent 70%),#09080d;color:#f4effa;font:17px/1.6 "Nunito Sans",system-ui,sans-serif;padding:24px;text-align:center}
+main{max-width:560px}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid #ffffff2e;font-size:14px;font-weight:600;color:#d9cfe8;letter-spacing:.02em}
+h1{font:700 clamp(44px,11vw,84px)/1 Outfit,system-ui,sans-serif;letter-spacing:-.03em;margin:22px 0 14px;background:linear-gradient(135deg,#c81d77,#6710c2);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0;color:#a89fba}
+.bar{width:180px;height:6px;border-radius:3px;margin:30px auto 0;background:#2b2537;overflow:hidden}
+.bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(135deg,#c81d77,#6710c2);animation:slide 2.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<main>
+ <span class="badge">Life Tracker</span>
+ <h1>Coming soon</h1>
+ <p>Health, wealth, skills and relationships. Something new is being built.</p>
+ <div class="bar"><i></i></div>
+</main>
+</body>
+</html>
