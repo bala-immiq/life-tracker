@@ -244,6 +244,7 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .wdays{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .wd{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid #2b2537;border-radius:10px;font-size:14px}
 .wd input{width:16px;height:16px;min-height:0;margin:0;accent-color:#c81d77}
+.rxn{margin-top:12px}
 @media(max-width:480px){.cfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nrow{grid-template-columns:86px minmax(0,1fr) auto}.big2{font-size:30px}}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
@@ -326,6 +327,15 @@ const IC = {
  reading: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
  spiritual: '<path d="M12 2c2 3 2 5 0 7-2-2-2-4 0-7zM12 9v4M5 21h14M7 21c0-4 2-8 5-8s5 4 5 8"/>',
  relaxation: '<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M12 3v6M9 6l3 3 3-3"/>',
+ rx_movie: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+ rx_music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ rx_nature: '<path d="M12 22v-6M12 16c-4 0-6-2.5-6-5.5 0-2 1.2-3.2 2.5-3.7C9 4.5 10.3 2 12 2s3 2.5 3.5 4.8C16.8 7.3 18 8.5 18 10.5c0 3-2 5.5-6 5.5z"/>',
+ rx_calm: '<circle cx="12" cy="5" r="2"/><path d="M12 8v4M6 20c0-3 2.5-5 6-5s6 2 6 5M4 13l4-2M20 13l-4-2"/>',
+ rx_game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15.5 11h.01M18 14h.01"/>',
+ rx_art: '<path d="M12 3a9 9 0 0 0 0 18c1.7 0 2-1.2 1.3-2.2-.7-1 0-2.3 1.3-2.3H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><path d="M7.5 11h.01M10 7.5h.01M15 8h.01"/>',
+ rx_friends: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.5 6 5.5"/>',
+ rx_sun: '<path d="M12 3v2M4.2 7.2l1.4 1.4M19.8 7.2l-1.4 1.4M2 17h20M6 17a6 6 0 0 1 12 0"/>',
+ rx_star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
  brush: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
  bath: '<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M6 20l-1 2M18 20l1 2"/>',
  motion: '<path d="M6 3h6v8H6zM4 11h16a8 8 0 0 1-8 8H8a4 4 0 0 1-4-4zM9 19v2h6v-2"/>',
@@ -341,7 +351,7 @@ const ROUTES = {
  "health-mental-sleep": { t: "Sleep", d: "Bedtime, wake time and good rest.", icon: "sleep", view: "slp" },
  "health-mental-reading": { t: "Reading Books", d: "Books and pages read.", icon: "reading", view: "rd" },
  "health-mental-spiritual": { t: "Spiritual", d: "Temple visits and spiritual trips.", icon: "spiritual", view: "sp" },
- "health-mental-relaxation": { t: "Relaxation", d: "Breathing, calm and unwinding.", icon: "relaxation" },
+ "health-mental-relaxation": { t: "Relaxation", d: "Movies, songs, nature and calm time.", icon: "relaxation", view: "rx" },
  "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration", view: "hyd" },
  "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene", view: "hyg" },
  "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity", view: "act" },
@@ -351,7 +361,8 @@ const ROUTES = {
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
  settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
- "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep", "settings-health-reading", "settings-health-spiritual"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep", "settings-health-reading", "settings-health-spiritual", "settings-health-relaxation"] },
+ "settings-health-relaxation": { t: "Relaxation", d: "Daily goal and your hobbies.", icon: "relaxation", view: "rxset" },
  "settings-health-spiritual": { t: "Spiritual", d: "Temples, schedules and trips.", icon: "spiritual", view: "spset" },
  "settings-health-reading": { t: "Reading", d: "Daily goal and your book details.", icon: "reading", view: "rdset" },
  "settings-health-sleep": { t: "Sleep", d: "Hours, bed time and wake time.", icon: "sleep", view: "slpset" },
@@ -390,6 +401,7 @@ async function loadSettings() {
  IN = mkIN(SET.intake);
  SL = Object.assign({}, SDEF, SET.sleep || {});
  RD = Object.assign({}, RDEF, SET.reading || {});
+ RX = Object.assign({}, RXDEF, SET.relax || {});
 }
 const metOf = c => HITEMS.filter(i => (c[i.k] || 0) >= HG[i.k]).length;
 
@@ -1442,6 +1454,167 @@ async function vSpirSet(el, g) {
  };
  render();
 }
+const RXI = [["movie", "Movie"], ["music", "Songs"], ["nature", "Nature"], ["calm", "Calm"], ["game", "Games"], ["art", "Art"], ["friends", "Friends"], ["sun", "Outing"], ["star", "Other"]];
+const rxIcon = k => "rx_" + (RXI.some(x => x[0] === k) ? k : "star");
+const RXDEF = { goal: 2 };
+let RX = Object.assign({}, RXDEF);
+let rxP = null;
+async function seedRx() {
+ const d = today();
+ const r = await sb.from("relax_activities").insert([{ name: "Feel-good movie", icon: "movie", start_date: d }, { name: "Songs", icon: "music", start_date: d }, { name: "Nature time", icon: "nature", start_date: d }]);
+ if (r.error) throw r.error;
+ try {
+  const next = Object.assign({}, SET, { relax: Object.assign({}, SET.relax || {}, { seeded: true }) });
+  const w = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+  if (!w.error) SET = next;
+ } catch (_) {}
+}
+async function loadRx(seeded) {
+ const [a, b] = await Promise.all([sb.from("relax_activities").select("id,name,icon,start_date,stop_date").order("id"), sb.from("relax_logs").select("id,activity_id,day,note").gte("day", daysAgo(180)).order("day")]);
+ if (a.error) throw a.error;
+ if (b.error) throw b.error;
+ if (!a.data.length && !seeded && !(SET.relax && SET.relax.seeded)) { await seedRx(); return loadRx(true); }
+ return { acts: a.data, logs: b.data || [] };
+}
+function getRx(force) {
+ if (force || !rxP) { const p = loadRx(false); rxP = p; p.catch(() => { if (rxP === p) rxP = null; }); }
+ return rxP;
+}
+const rxLv = (n, goal) => !n ? 0 : n >= goal ? 3 : n >= Math.ceil(goal * 2 / 3) ? 2 : 1;
+const rxOn = (a, d) => !a.stop_date || d < a.stop_date;
+const rxN = (R, d) => new Set(R.logs.filter(l => l.day === d).map(l => l.activity_id)).size;
+
+async function vRelax(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ let R;
+ try { R = await getRx(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ let sel = today(), msg = ["", ""];
+ const render = () => {
+  const td = today(), goal = RX.goal, n = rxN(R, sel), lv = rxLv(n, goal), av = R.acts.filter(a => rxOn(a, sel));
+  const logOf = id => R.logs.find(l => l.activity_id === id && l.day === sel);
+  const recent = R.logs.slice().reverse().slice(0, 8);
+  let h = '<div class="hyd"><div class="box center"><label for="rxd" style="margin:0 0 6px">Day</label><input id="rxd" type="date" max="' + td + '" value="' + sel + '" style="max-width:220px;margin:0 auto">' +
+   '<p><span class="status st-' + lv + '">' + LV[lv] + '</span></p><p class="muted">' +
+   (n >= goal ? 'A full relaxing day' + (sel === td ? ' today' : '') + '. Well done!' : n ? n + ' done. ' + (goal - n) + ' more for a full relaxing day.' : 'Do ' + goal + (goal === 1 ? ' thing' : ' things') + ' you enjoy to make the day complete.') + '</p></div>';
+  h += av.length ? av.map(a => {
+   const l = logOf(a.id), done = !!l;
+   return '<div class="box' + (done ? ' met' : '') + '"><div class="hrow"><span class="ic">' + svg(rxIcon(a.icon)) + '</span><div class="hinfo"><b>' + esc(a.name) + '</b><span>' + (done ? 'Done' : 'Tap when you have done it') + '</span></div><button class="' + (done ? 'go vis' : 'out vis') + '" type="button" data-v="' + a.id + '" aria-pressed="' + done + '">' + (done ? '✓ Done' : 'Mark done') + '</button></div>' +
+    (done ? '<input class="rxn" data-n="' + l.id + '" maxlength="200" placeholder="Movie, song, place… (optional)" value="' + esc(l.note || "") + '" aria-label="Note for ' + esc(a.name) + '">' : '') + '</div>';
+  }).join("") : '<div class="box"><p class="muted" style="margin:0">No relaxations for this day. Add one in Settings.</p></div>';
+  h += '<p class="msg ' + msg[1] + '" role="status">' + esc(msg[0]) + '</p>';
+  if (recent.length) h += '<div class="box"><b>Recent</b>' + recent.map(l => { const a = R.acts.find(x => x.id === l.activity_id); return '<div class="lrow"><span><b>' + esc(a ? a.name : "Relaxation") + '</b> · ' + dayName(l.day) + (l.note ? '<br><small>' + esc(l.note) + '</small>' : '') + '</span></div>'; }).join("") + '</div>';
+  h += '<p class="muted"><a class="link" href="#settings-health-relaxation">Add hobbies or change your daily goal</a></p></div>';
+  el.innerHTML = h;
+  $("rxd").onchange = () => { const v = $("rxd").value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= today()) { sel = v; msg = ["", ""]; render(); } };
+  el.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.v, ex = logOf(id);
+   b.disabled = true; msg = ["", ""];
+   const r = ex ? await sb.from("relax_logs").delete().eq("id", ex.id) : await sb.from("relax_logs").insert({ activity_id: id, day: sel });
+   if (g !== gen) return;
+   if (r.error) msg = ["Not saved: " + r.error.message, "err"];
+   else { try { R = await getRx(true); } catch (err) { msg = ["Could not refresh: " + err.message, "err"]; } }
+   if (g === gen) render();
+  });
+  el.querySelectorAll("[data-n]").forEach(inp => inp.onchange = async () => {
+   const id = +inp.dataset.n, v = inp.value.trim(), l = R.logs.find(x => x.id === id);
+   if (!l || (l.note || "") === v) return;
+   const r = await sb.from("relax_logs").update({ note: v || null }).eq("id", id);
+   if (g !== gen) return;
+   if (r.error) { msg = ["Note not saved: " + r.error.message, "err"]; return render(); }
+   l.note = v || null; fmsg(el, "Note saved.", "ok"); msg = ["Note saved.", "ok"];
+  });
+ };
+ render();
+}
+
+function rxgrid(R, list, range, W) {
+ const rows = R.acts.filter(a => rxOn(a, list[list.length - 1].d) || R.logs.some(l => l.activity_id === a.id && l.day >= list[0].d));
+ const L = 112, Rp = 6, T = 6, rowH = 30, B = 26, H = T + rowH * Math.max(1, rows.length) + B, cw = (W - L - Rp) / list.length;
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="What you did, last ' + range + ' days">';
+ rows.forEach((a, r) => {
+  const y = T + r * rowH, nm = a.name.length > 13 ? a.name.slice(0, 12) + "…" : a.name;
+  s += '<text x="' + (L - 8) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="end" fill="#a89fba" font-size="11">' + esc(nm) + '</text>';
+  list.forEach((x, j) => {
+   const done = R.logs.some(l => l.activity_id === a.id && l.day === x.d), w = Math.max(3, cw * 0.78);
+   s += '<rect x="' + (L + j * cw + (cw - w) / 2).toFixed(1) + '" y="' + (y + 4) + '" width="' + w.toFixed(1) + '" height="' + (rowH - 8) + '" rx="' + Math.min(5, w / 2).toFixed(1) + '" fill="' + (done ? "#ff5fb0" : "#1e1929") + '"><title>' + x.d + ': ' + esc(a.name) + (done ? ' done' : ' not done') + '</title></rect>';
+  });
+ });
+ list.forEach((x, j) => {
+  const dt = new Date(x.d + "T12:00:00");
+  if (range === 7 || j % 5 === 4) s += '<text x="' + (L + j * cw + cw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (range === 7 ? WD[dt.getDay()] : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
+ });
+ return '<div class="chart">' + s + '</svg></div>';
+}
+
+async function vRelaxSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ let R;
+ try { R = await getRx(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ const notes = {}, armed = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const clear = () => { for (const k in notes) delete notes[k]; };
+ const iconSel = (cur, id) => '<label for="i' + id + '">Icon</label><select id="i' + id + '" name="i">' + RXI.map(x => '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + x[1] + '</option>').join("") + '</select>';
+ const check = (name, id) => !name ? "Enter a name." : R.acts.some(a => a.id !== id && a.name.toLowerCase() === name.toLowerCase()) ? "You already have one with this name." : "";
+ const clean = v => v.trim().replace(/\s+/g, " ");
+ const render = () => {
+  el.innerHTML = '<form class="box ex" id="rxg" novalidate><b class="exn">Full relaxing day</b><p class="muted">How many relaxations make a day complete? Reaching this number shows Best and one shows Good. With a goal of 3 or more, about two thirds of it shows Better.</p><label for="rxgv">Relaxations per day</label><input id="rxgv" name="goal" type="number" inputmode="numeric" min="1" max="6" step="1" value="' + RX.goal + '"><div class="acts"><button class="go" type="submit">Save</button></div>' + note("goal") + '</form>' +
+   R.acts.map(a => { const stopped = !!a.stop_date, cnt = R.logs.filter(l => l.activity_id === a.id).length; return '<form class="box ex" data-ra="' + a.id + '" novalidate><b class="exn">' + esc(a.name) + '</b><span class="tag' + (stopped ? '' : ' on') + '">' + (stopped ? 'Stopped' : 'Active') + '</span><p class="muted">Since ' + nice(a.start_date) + (stopped ? ' · stopped ' + nice(a.stop_date) : '') + ' · done ' + cnt + (cnt === 1 ? ' time' : ' times') + '</p>' +
+    '<label for="n' + a.id + '">Name</label><input id="n' + a.id + '" name="n" maxlength="60" value="' + esc(a.name) + '">' + iconSel(a.icon, a.id) +
+    '<div class="acts"><button class="go" type="submit">Save</button>' + (stopped ? '<button class="out" type="button" data-res="' + a.id + '">Resume</button>' : '<button class="out" type="button" data-stop="' + a.id + '">Stop</button>') + '<button class="out" type="button" data-dela="' + a.id + '">' + (armed[a.id] ? 'Tap again to delete' : 'Delete') + '</button></div>' + note("a" + a.id) + '</form>'; }).join("") +
+   '<form class="box ex" id="rxa" novalidate><b class="exn">Add a relaxation or hobby</b><label for="nnew">Name</label><input id="nnew" name="n" maxlength="60" placeholder="e.g. Cricket, Drawing, Gardening" autocomplete="off">' + iconSel("star", "new") + '<div class="acts"><button class="go" type="submit">Add</button></div>' + note("add") + '</form>';
+  const gf = $("rxg");
+  gf.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const v = Math.round(Number(gf.elements.goal.value));
+   if (!(v >= 1 && v <= 6)) return fmsg(gf, "Enter 1 to 6.", "err");
+   gf.querySelector(".go").disabled = true;
+   const next = Object.assign({}, SET, { relax: Object.assign({}, SET.relax || {}, { goal: v }) });
+   const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+   if (error) notes.goal = ["Could not save: " + error.message, "err"]; else { SET = next; RX = Object.assign({}, RXDEF, next.relax); notes.goal = ["Saved.", "ok"]; }
+   if (g === gen) render();
+  };
+  el.querySelectorAll("form[data-ra]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const id = +f.dataset.ra, name = clean(f.elements.n.value), bad = check(name, id);
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const r = await sb.from("relax_activities").update({ name, icon: f.elements.i.value }).eq("id", id);
+   if (r.error) notes["a" + id] = ["Could not save: " + r.error.message, "err"]; else { R = await getRx(true).catch(() => R); notes["a" + id] = ["Saved.", "ok"]; }
+   if (g === gen) render();
+  });
+  el.querySelectorAll("[data-stop],[data-res]").forEach(b => b.onclick = async () => {
+   clear(); b.disabled = true;
+   const id = +(b.dataset.stop || b.dataset.res), stop = !!b.dataset.stop;
+   const r = await sb.from("relax_activities").update({ stop_date: stop ? today() : null }).eq("id", id);
+   if (r.error) notes["a" + id] = ["Could not save: " + r.error.message, "err"]; else { R = await getRx(true).catch(() => R); notes["a" + id] = [stop ? "Stopped from today. Your history is kept." : "Resumed.", "ok"]; }
+   if (g === gen) render();
+  });
+  el.querySelectorAll("[data-dela]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.dela; clear();
+   if (!armed[id]) { for (const k in armed) delete armed[k]; armed[id] = true; notes["a" + id] = ["This also deletes everything you logged for it. Tap again to delete.", "err"]; return render(); }
+   b.disabled = true;
+   const r = await sb.from("relax_activities").delete().eq("id", id);
+   delete armed[id];
+   if (r.error) notes["a" + id] = ["Could not delete: " + r.error.message, "err"]; else { R = await getRx(true).catch(() => R); notes.add = ["Deleted.", "ok"]; }
+   if (g === gen) render();
+  });
+  const af = $("rxa");
+  af.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const name = clean(af.elements.n.value), bad = check(name, null);
+   if (bad) return fmsg(af, bad, "err");
+   af.querySelector(".go").disabled = true;
+   const r = await sb.from("relax_activities").insert({ name, icon: af.elements.i.value, start_date: today() });
+   if (r.error) notes.add = ["Could not save: " + r.error.message, "err"]; else { R = await getRx(true).catch(() => R); notes.add = [name + " added.", "ok"]; }
+   if (g === gen) render();
+  };
+ };
+ render();
+}
 function grid(list, range, W) {
  const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hygiene per day, last ' + range + ' days">';
@@ -1526,9 +1699,9 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const [ra, rb, actErr, rc, rd, re, rf, rg] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29)), loadRead().then(x => x, err => ({ error: err })), getSp().then(x => x, err => ({ error: err }))]);
+ const [ra, rb, actErr, rc, rd, re, rf, rg, rh] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29)), loadRead().then(x => x, err => ({ error: err })), getSp().then(x => x, err => ({ error: err })), getRx().then(x => x, err => ({ error: err }))]);
  if (g !== gen) return;
- const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error || rf.error || rg.error, data = ra.data;
+ const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error || rf.error || rg.error || rh.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
  const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
  const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
@@ -1584,6 +1757,13 @@ async function vDash(el, g) {
  const spTrips = SP.visits.filter(v => { const p = SP.places.find(x => x.id === v.place_id); return p && isExtra(p, v.day); }).slice().reverse();
  const spYear = spTrips.filter(v => v.day.slice(0, 4) === td.slice(0, 4)).length;
  let rangeSp = 7;
+ const RXd = rh && rh.acts ? rh : { acts: [], logs: [] }, rxBy = {}; RXd.logs.forEach(l => { (rxBy[l.day] = rxBy[l.day] || new Set()).add(l.activity_id); });
+ const rxC = d => rxBy[d] ? rxBy[d].size : 0, rxToday = rxC(td), rxGoal = RX.goal;
+ let rxDays7 = 0; for (let i = 0; i < 7; i++) if (rxC(daysAgo(i))) rxDays7++;
+ let rxStreak = 0; for (let i = rxToday ? 0 : 1; i < 180 && rxC(daysAgo(i)) > 0; i++) rxStreak++;
+ const rxMix = RXd.acts.map(a => ({ a, n: RXd.logs.filter(l => l.activity_id === a.id && l.day >= daysAgo(29)).length })).sort((x, y) => y.n - x.n), rxMax = Math.max(1, ...rxMix.map(x => x.n));
+ const rxRecent = RXd.logs.slice().reverse().slice(0, 8);
+ let rangeRx = 7;
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -1652,6 +1832,18 @@ async function vDash(el, g) {
    '<div class="box"><b>Week by week</b><p class="muted" style="margin:2px 0 8px">Share of scheduled visits done each week.</p>' + abars(spWeeks, 8, spW, "%", null, (x, i) => x.w === 0 ? "Now" : i % 2 ? "" : new Date(x.d + "T12:00:00").getDate() + "/" + (new Date(x.d + "T12:00:00").getMonth() + 1)) +
    '<div class="legend"><span><i style="background:#ff5fb0"></i>Every visit done</span><span><i style="background:#8a3fd0"></i>Some missed</span><span><i class="dash"></i>100%</span></div></div>' +
    '<div class="box"><b>Trips and extra visits</b>' + (spTrips.length ? '<ul class="tl">' + spTrips.slice(0, 10).map(v => { const p = SP.places.find(x => x.id === v.place_id); return '<li class="up">' + esc(p.name) + (v.note ? ' · ' + esc(v.note) : '') + '<small>' + nice(v.day) + '</small></li>'; }).join("") + '</ul>' : '<p class="muted">No trips yet. Log one on the <a href="#health-mental-spiritual" style="color:#ff8ac4">Spiritual</a> page.</p>') + '</div>';
+  el.innerHTML += '<h2 class="sec dsec">Relaxation</h2><div class="kpis">' +
+   kpi("Today", rxToday + " of " + rxGoal, LV[rxLv(rxToday, rxGoal)], rxLv(rxToday, rxGoal)) +
+   kpi("Last 7 days", rxDays7 + " of 7 days", "relaxed at least once") +
+   kpi("Streak", rxStreak + (rxStreak === 1 ? " day" : " days"), "relaxed in a row") +
+   kpi("Favourite", rxMix.length && rxMix[0].n ? esc(rxMix[0].a.name) : "–", rxMix.length && rxMix[0].n ? rxMix[0].n + (rxMix[0].n === 1 ? " time" : " times") + " in 30 days" : "last 30 days") + '</div>' +
+   '<div class="box"><div class="row"><b>Relaxations per day</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-rxr="' + n + '"' + (rangeRx === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+   abars(hy.slice(-rangeRx).map(x => ({ d: x.d, v: rxC(x.d), t: rxGoal })), rangeRx, spW, "done") +
+   '<div class="legend"><span><i style="background:#ff5fb0"></i>Goal reached</span><span><i style="background:#8a3fd0"></i>Below goal</span><span><i class="dash"></i>' + rxGoal + ' a day</span></div></div>' +
+   '<div class="box"><b>What you did</b>' + (RXd.acts.length ? rxgrid(RXd, hy.slice(-rangeRx), rangeRx, spW) + '<div class="legend"><span><i style="background:#ff5fb0"></i>Done</span><span><i style="background:#1e1929;border:1px solid #2b2537"></i>Not done</span></div>' : '<p class="muted">No relaxations yet. Add some in Settings.</p>') + '</div>' +
+   '<div class="box"><b>Your mix, last 30 days</b>' + (rxMix.length ? rxMix.map(x => '<div class="bk"><div class="row" style="margin:0"><span>' + esc(x.a.name) + (x.a.stop_date ? ' <small class="muted">(stopped)</small>' : '') + '</span><small class="muted">' + x.n + (x.n === 1 ? ' time' : ' times') + '</small></div><div class="pbar"><i style="width:' + (x.n / rxMax * 100).toFixed(1) + '%"></i></div></div>').join("") : '<p class="muted">Nothing yet.</p>') + '</div>' +
+   '<div class="box"><b>Recent</b>' + (rxRecent.length ? '<ul class="tl">' + rxRecent.map(l => { const a = RXd.acts.find(x => x.id === l.activity_id); return '<li class="up">' + esc(a ? a.name : "Relaxation") + (l.note ? ' · ' + esc(l.note) : '') + '<small>' + nice(l.day) + '</small></li>'; }).join("") + '</ul>' : '<p class="muted">Nothing logged yet. Open <a href="#health-mental-relaxation" style="color:#ff8ac4">Relaxation</a> to start.</p>') + '</div>';
+  el.querySelectorAll(".seg button[data-rxr]").forEach(b => b.onclick = () => { rangeRx = +b.dataset.rxr; draw(); });
   el.querySelectorAll(".seg button[data-spr]").forEach(b => b.onclick = () => { rangeSp = +b.dataset.spr; draw(); });
   el.querySelectorAll(".seg button[data-rr]").forEach(b => b.onclick = () => { rangeR = +b.dataset.rr; draw(); });
   el.querySelectorAll(".seg button[data-sr]").forEach(b => b.onclick = () => { rangeS = +b.dataset.sr; draw(); });
@@ -1715,7 +1907,7 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet, sp: vSpir, spset: vSpirSet };
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet, sp: vSpir, spset: vSpirSet, rx: vRelax, rxset: vRelaxSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
@@ -1748,9 +1940,9 @@ function show(session) {
  $("app").classList.toggle("hide", !session);
  document.body.classList.toggle("in", !!session);
  if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = $("who2").textContent = "Signed in as " + n;
-  if (uid !== u.id) { uid = u.id; actP = null; EX = []; cfP = null; CF = []; spP = null; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
+  if (uid !== u.id) { uid = u.id; actP = null; EX = []; cfP = null; CF = []; spP = null; rxP = null; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
   page(); }
- else { uid = null; actP = null; EX = []; cfP = null; CF = []; spP = null; setDrawer(false); document.title = "Life Tracker"; }
+ else { uid = null; actP = null; EX = []; cfP = null; CF = []; spP = null; rxP = null; setDrawer(false); document.title = "Life Tracker"; }
 }
 $("t-in").onclick = () => setMode("in");
 $("t-up").onclick = () => setMode("up");
