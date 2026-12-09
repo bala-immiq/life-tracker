@@ -79,6 +79,63 @@ body.in{display:block;padding:0}
 @media(max-width:420px){.tiles{gap:10px}.tile{padding:16px;min-height:140px}.tile b{font-size:19px}}
 .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;color:#f4effa;text-decoration:none;font-weight:800;font-size:14px;border:1.5px solid #2b2537;border-radius:10px;padding:6px 12px}
 .back:hover{border-color:#c81d77}
+.side a.more,.side .div{display:none}
+.topbar{justify-content:flex-start}
+.menu-btn{width:42px;height:42px;border-radius:12px;border:1.5px solid #2b2537;background:transparent;color:#f4effa;display:grid;place-items:center;cursor:pointer;padding:0}
+.menu-btn svg,.drawer a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drawer{position:fixed;inset:0;z-index:20;display:none}
+.drawer.open{display:block}
+.drawer .scrim{position:absolute;inset:0;background:#000000b3}
+.drawer .panel{position:absolute;top:0;left:0;bottom:0;width:min(300px,84vw);background:#110e18;border-right:1px solid #2b2537;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px;animation:drawerin .2s ease}
+@keyframes drawerin{from{transform:translateX(-100%)}}
+.drawer .brand2{font:700 24px Outfit,sans-serif;padding:4px 12px 18px}
+.drawer a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:12px;color:#f4effa;text-decoration:none;font-weight:800}
+.drawer a.on{background:linear-gradient(135deg,#c81d77,#6710c2);color:#fff}
+.drawer .foot{margin-top:auto;font-size:13px;color:#a89fba;padding:0 4px}
+.drawer .foot .out{width:100%;margin-top:8px}
+@media(min-width:900px){.drawer{display:none!important}.side a.more{display:flex}.side .div{display:block;height:1px;background:#2b2537;margin:10px 8px}}
+.box{background:#14111c;border:1px solid #2b2537;border-radius:20px;padding:20px;margin-top:14px}
+.box h3{font:700 18px Outfit,sans-serif;margin:0 0 8px}
+.hyd{max-width:520px}
+.hyd .box:first-child{margin-top:0}
+.center{text-align:center}
+.muted{color:#a89fba;font-size:14px;margin:6px 0 0}
+.ring{position:relative;width:min(230px,66vw);aspect-ratio:1;margin:4px auto 10px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{transition:stroke-dashoffset .5s ease}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .num b{font:700 40px/1.1 Outfit,sans-serif}
+.ring .num span{color:#a89fba;font-size:14px}
+.status{display:inline-block;padding:6px 18px;border-radius:999px;font-weight:800;font-size:15px;margin:4px 0 0}
+.st-0{background:#2b2537;color:#d9cfe8}
+.st-1{background:#8a3fd033;color:#c9a6ff;border:1px solid #8a3fd0}
+.st-2{background:#c81d7733;color:#ff8ac4;border:1px solid #c81d77}
+.st-3{background:linear-gradient(135deg,#c81d77,#6710c2);color:#fff}
+.plus{width:84px;height:84px;margin:18px auto 0;border-radius:50%;border:0;background:linear-gradient(135deg,#c81d77,#6710c2);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px #c81d7755;transition:transform .1s}
+.plus:active{transform:scale(.93)}
+.plus svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #221d2d;font-size:15px}
+.log li:last-child{border-bottom:0}
+.content .sec{font:700 24px Outfit,sans-serif;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:#14111c;border:1px solid #2b2537;border-radius:18px;padding:16px}
+.kpi span{display:block;color:#a89fba;font-size:13px;font-weight:600}
+.kpi b{display:block;font:700 26px/1.2 Outfit,sans-serif;margin-top:4px}
+.kpi small{display:block;color:#a89fba;font-size:13px;margin-top:2px}
+.kpi small.lvt1{color:#c9a6ff}.kpi small.lvt2{color:#ff8ac4}.kpi small.lvt3{color:#ff5fb0;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;gap:4px;background:#1e1929;border-radius:12px;padding:4px}
+.seg button{min-height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#a89fba;font:800 13px "Nunito Sans",sans-serif;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,#c81d77,#6710c2);color:#fff}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#a89fba;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dash{width:16px;height:0;border-top:2px dashed #ff8ac4;border-radius:0;vertical-align:3px}
+.stack{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 4px}
+.stack i{display:block}
+.setf{max-width:480px}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 </style>
@@ -108,12 +165,25 @@ body.in{display:block;padding:0}
  <a href="#wealth" data-page="wealth"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12.5h2M2 10h20"/></svg>Wealth</a>
  <a href="#skill" data-page="skill"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Skill</a>
  <a href="#relationship" data-page="relationship"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15 14.5c3 0 6.5 1.6 6.5 5"/></svg>Relationship</a>
+ <div class="div"></div>
+ <a class="more" href="#dashboard" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+ <a class="more" href="#settings" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
  <div class="foot"><span id="who">Signed in</span><button class="out" id="signout" type="button">Sign out</button></div>
 </nav>
 <div class="main">
- <header class="topbar"><b class="grad">Life Tracker</b><button class="out" id="signout2" type="button">Sign out</button></header>
+ <header class="topbar"><button class="menu-btn" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><b class="grad">Life Tracker</b></header>
  <section class="content" id="view"></section>
 </div>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+ <div class="scrim"></div>
+ <nav class="panel" aria-label="More">
+  <b class="brand2 grad">Life Tracker</b>
+  <a href="#dashboard" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+  <a href="#settings" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
+  <div class="foot"><span id="who2">Signed in</span><button class="out" id="signout2" type="button">Sign out</button></div>
+ </nav>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
@@ -156,22 +226,177 @@ const ROUTES = {
  "health-mental-reading": { t: "Reading Books", d: "Books and pages read.", icon: "reading" },
  "health-mental-spiritual": { t: "Spiritual", d: "Prayer, gratitude and inner peace.", icon: "spiritual" },
  "health-mental-relaxation": { t: "Relaxation", d: "Breathing, calm and unwinding.", icon: "relaxation" },
- "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration" },
+ "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration", view: "hyd" },
  "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene" },
  "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity" },
  "health-physical-intake": { t: "Intake", d: "Food and nutrition.", icon: "intake" },
  wealth: { t: "Wealth", d: "Spending, savings, debt and building wealth." },
  skill: { t: "Skill", d: "Hard skills and soft skills on the way to spatial computing." },
- relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." }};
+ relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
+ dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
+ settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration"] },
+ "settings-health-hydration": { t: "Hydration", d: "Amount per tap, daily goal and levels.", icon: "hydration", view: "hydset" }};
+const drawer = $("drawer");
+function setDrawer(open) {
+ drawer.classList.toggle("open", open); drawer.setAttribute("aria-hidden", String(!open));
+ $("menu").setAttribute("aria-expanded", String(open));
+ if (open) drawer.querySelector("a").focus();
+}
+$("menu").onclick = () => setDrawer(true);
+drawer.querySelector(".scrim").onclick = () => setDrawer(false);
+addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) { setDrawer(false); $("menu").focus(); } });
+
+const DEF = { step: 200, goal: 3000, better: 2500, good: 2000 };
+let HS = Object.assign({}, DEF), SET = {}, uid = null, ready = Promise.resolve(), gen = 0;
+const LV = ["Keep going", "Good", "Better", "Best"], COL = ["#4a4258", "#8a3fd0", "#c81d77", "#ff5fb0"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmt = n => Math.round(n).toLocaleString("en-IN");
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return ymd(d); };
+const today = () => daysAgo(0);
+const level = ml => ml >= HS.goal ? 3 : ml >= HS.better ? 2 : ml >= HS.good ? 1 : 0;
+async function loadSettings() {
+ const { data, error } = await sb.from("user_settings").select("data").maybeSingle();
+ if (error) throw error;
+ SET = (data && data.data) || {};
+ HS = Object.assign({}, DEF, SET.hydration || {});
+}
+
+async function vHyd(el, g) {
+ el.innerHTML = '<div class="hyd"><div class="box center" id="hcard"><p class="muted">Loading…</p></div><div class="box"><h3>Today</h3><ul class="log" id="hlog"></ul></div></div>';
+ await ready;
+ const day = today();
+ const { data, error } = await sb.from("hydration_logs").select("id,ml,created_at").eq("day", day).order("created_at");
+ if (g !== gen) return;
+ if (error) { $("hcard").innerHTML = '<p class="msg err">Could not load your water log: ' + esc(error.message) + '</p>'; return; }
+ const logs = data || [];
+ let note = "";
+ const draw = () => {
+  const total = logs.reduce((s, x) => s + x.ml, 0), lv = level(total), C = 2 * Math.PI * 52, p = Math.min(1, total / HS.goal);
+  const next = [HS.good, HS.better, HS.goal].find(t => t > total), last = logs[logs.length - 1];
+  $("hcard").innerHTML =
+   '<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c81d77"/><stop offset="1" stop-color="#6710c2"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#2b2537" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(2) + '"' + (p === 0 ? ' opacity="0"' : '') + '/></svg><div class="num"><b>' + fmt(total) + '</b><span>of ' + fmt(HS.goal) + ' ml</span></div></div>' +
+   '<span class="status st-' + lv + '">' + LV[lv] + '</span>' +
+   '<p class="muted">' + (next ? fmt(next - total) + ' ml to the next level' : 'Daily goal reached. Well done!') + '</p>' +
+   '<button class="plus" id="hplus" type="button" aria-label="Add ' + HS.step + ' ml of water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>' +
+   '<p class="muted">Tap + to add ' + fmt(HS.step) + ' ml</p>' +
+   (last ? '<button class="link" id="hundo" type="button">Undo last (' + fmt(last.ml) + ' ml)</button>' : '') +
+   '<p class="msg err" role="status">' + note + '</p>';
+  $("hlog").innerHTML = logs.length ? logs.slice().reverse().map(x => '<li><span>' + new Date(x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '</span><b>+' + fmt(x.ml) + ' ml</b></li>').join("") : '<li class="muted">No water logged yet today.</li>';
+  $("hplus").onclick = add;
+  if (last) $("hundo").onclick = undo;
+ };
+ async function add() {
+  if (today() !== day) return page();
+  const row = { id: null, ml: HS.step, created_at: new Date().toISOString() };
+  logs.push(row); note = ""; draw();
+  const { data, error } = await sb.from("hydration_logs").insert({ day, ml: row.ml }).select("id,created_at").single();
+  if (g !== gen) return;
+  if (error) { logs.splice(logs.indexOf(row), 1); note = "Not saved: " + esc(error.message); }
+  else { row.id = data.id; row.created_at = data.created_at; }
+  draw();
+ }
+ async function undo() {
+  const row = logs[logs.length - 1]; if (!row || !row.id) return;
+  logs.pop(); note = ""; draw();
+  const { error } = await sb.from("hydration_logs").delete().eq("id", row.id);
+  if (g !== gen) return;
+  if (error) { logs.push(row); note = "Could not undo: " + esc(error.message); draw(); }
+ }
+ draw();
+}
+
+function kpi(label, val, sub, lv) { return '<div class="kpi"><span>' + label + '</span><b>' + val + '</b>' + (sub ? '<small' + (lv ? ' class="lvt' + lv + '"' : '') + '>' + sub + '</small>' : '') + '</div>'; }
+function bars(list, range, W) {
+ const H = 220, L = 40, B = 26, T = 12, Rp = 6, top = Math.max(HS.goal, ...list.map(x => x.ml)) * 1.1;
+ const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - Rp) / list.length;
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Water per day, last ' + range + ' days">';
+ [0, HS.goal / 2, HS.goal].forEach(v => {
+  const goal = v === HS.goal;
+  s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (goal ? '#ff8ac4' : '#2b2537') + '"' + (goal ? ' stroke-dasharray="5 5"' : '') + '/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="#a89fba" font-size="12">' + (v / 1000) + 'L</text>';
+ });
+ list.forEach((x, i) => {
+  const w = bw * (range === 7 ? 0.56 : 0.66), bx = L + i * bw + (bw - w) / 2, h = y(0) - y(x.ml);
+  if (x.ml > 0) s += '<rect x="' + bx.toFixed(1) + '" y="' + y(x.ml).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(6, w / 2).toFixed(1) + '" fill="' + COL[level(x.ml)] + '"><title>' + x.d + ': ' + fmt(x.ml) + ' ml (' + LV[level(x.ml)] + ')</title></rect>';
+  const dt = new Date(x.d + "T12:00:00");
+  if (range === 7 || i % 5 === 4) s += '<text x="' + (bx + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (range === 7 ? dt.toLocaleDateString("en-IN", { weekday: "short" }) : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
+ });
+ return '<div class="chart">' + s + '</svg></div>';
+}
+async function vDash(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ const { data, error } = await sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29));
+ if (g !== gen) return;
+ if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
+ const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
+ const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
+ const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
+ const first = days.findIndex(x => x.ml > 0), tracked = first < 0 ? [] : days.slice(first);
+ const counts = [0, 0, 0, 0]; tracked.forEach(x => counts[level(x.ml)]++);
+ let streak = 0; for (let i = t >= HS.good ? 29 : 28; i >= 0 && days[i].ml >= HS.good; i--) streak++;
+ let range = 7;
+ const draw = () => {
+  el.innerHTML = '<h2 class="sec">Hydration</h2><div class="kpis">' +
+   kpi("Today", fmt(t) + " ml", LV[lvT], lvT) + kpi("7-day average", fmt(avg7) + " ml", "per day") +
+   kpi("Streak", streak + (streak === 1 ? " day" : " days"), "Good or above") + kpi("Best days", counts[3], "last 30 days") + '</div>' +
+   '<div class="box"><div class="row"><b>Water per day</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-r="' + n + '"' + (range === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+   bars(days.slice(-range), range, Math.max(280, Math.min(900, el.clientWidth - 42))) +
+   '<div class="legend">' + LV.map((n, i) => '<span><i style="background:' + COL[i] + '"></i>' + n + '</span>').join("") + '<span><i class="dash"></i>Goal</span></div></div>' +
+   '<div class="box"><b>Days by level</b>' + (tracked.length
+     ? '<div class="stack">' + counts.map((c, i) => c ? '<i style="flex:' + c + ';background:' + COL[i] + '"></i>' : '').join("") + '</div><div class="legend">' + counts.map((c, i) => '<span><i style="background:' + COL[i] + '"></i>' + LV[i] + ': ' + c + '</span>').join("") + '</div>'
+     : '<p class="muted">No water logged yet. Open <a href="#health-physical-hydration" style="color:#ff8ac4">Hydration</a> and tap +.</p>') + '</div>';
+  el.querySelectorAll(".seg button").forEach(b => b.onclick = () => { range = +b.dataset.r; draw(); });
+ };
+ draw();
+}
+
+function fld(k, label, val) { return '<label for="f-' + k + '">' + label + '</label><input id="f-' + k + '" name="' + k + '" type="number" inputmode="numeric" min="1" step="1" value="' + val + '">'; }
+async function vHydSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ if (g !== gen) return;
+ el.innerHTML = '<form class="box setf" id="hs" novalidate>' +
+  fld("step", "Amount added per + tap (ml)", HS.step) + fld("goal", "Daily goal, Best level (ml)", HS.goal) +
+  fld("better", "Better level (ml)", HS.better) + fld("good", "Good level (ml)", HS.good) +
+  '<p class="muted">Anything below the Good level shows as Keep going.</p>' +
+  '<button class="go" type="submit">Save</button><button class="link" id="hsreset" type="button">Fill in defaults (200, 3000, 2500, 2000)</button><p class="msg" id="hsmsg" role="status"></p></form>';
+ const f = $("hs"), m = (txt, kind) => { $("hsmsg").textContent = txt; $("hsmsg").className = "msg" + (kind ? " " + kind : ""); };
+ const keys = ["step", "goal", "better", "good"];
+ $("hsreset").onclick = () => { keys.forEach(k => { f.elements[k].value = DEF[k]; }); m("Defaults filled in. Tap Save to keep them."); };
+ f.onsubmit = async ev => {
+  ev.preventDefault();
+  const v = {};
+  for (const k of keys) { v[k] = Math.round(Number(f.elements[k].value)); if (!f.elements[k].value || !Number.isFinite(v[k]) || v[k] <= 0) return m("Enter a number above 0 in every box.", "err"); }
+  if (v.step < 10 || v.step > 2000) return m("Amount per tap should be between 10 and 2000 ml.", "err");
+  if (v.goal > 10000) return m("Daily goal should be 10000 ml or less.", "err");
+  if (!(v.good < v.better && v.better < v.goal)) return m("Levels must go up: Good, then Better, then Best.", "err");
+  const btn = f.querySelector(".go"); btn.disabled = true; m("Saving…");
+  const next = Object.assign({}, SET, { hydration: v });
+  const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+  btn.disabled = false;
+  if (error) return m("Could not save: " + error.message, "err");
+  SET = next; HS = Object.assign({}, DEF, v); m("Saved.", "ok");
+ };
+}
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
+ gen++; setDrawer(false);
  let k = location.hash.slice(1); if (!ROUTES[k]) k = "health";
  const r = ROUTES[k], top = k.split("-")[0], parts = k.split("-");
- document.querySelectorAll(".side a").forEach(a => { const on = a.dataset.page === top; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+ document.querySelectorAll(".side a, .drawer a").forEach(a => { const on = a.dataset.page === top; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
  const chain = parts.map((_, i) => parts.slice(0, i + 1).join("-"));
  const crumbs = chain.length > 1 ? '<nav class="crumbs" aria-label="Breadcrumb">' + chain.map((c, i) => i < chain.length - 1 ? '<a href="#' + c + '">' + ROUTES[c].t + '</a><span class="sep">›</span>' : '<span>' + ROUTES[c].t + '</span>').join("") + '</nav>' : "";
  const back = chain.length > 1 ? '<a class="back" href="#' + chain[chain.length - 2] + '">‹ Back</a>' : "";
  let body;
+ if (r.view) {
+  $("view").innerHTML = '<div class="page">' + back + crumbs + '<h1 class="grad">' + r.t + '</h1><p class="lead">' + r.d + '</p><div id="vbody"></div></div>';
+  document.title = r.t + " · Life Tracker"; scrollTo(0, 0);
+  VIEWS[r.view]($("vbody"), gen);
+  return;
+ }
  if (r.kids) {
   body = '<div class="page">' + back + crumbs + '<h1 class="grad">' + r.t + '</h1><p class="lead">' + r.d + '</p><div class="tiles">' + r.kids.map(c => { const x = ROUTES[c]; return '<a class="tile" href="#' + c + '"><span class="ic">' + svg(x.icon) + '</span><b>' + x.t + '</b><span>' + x.d + '</span><i class="go2">Open ›</i></a>'; }).join("") + '</div></div>';
  } else {
@@ -187,8 +412,10 @@ function show(session) {
  $("auth").classList.toggle("hide", !!session);
  $("app").classList.toggle("hide", !session);
  document.body.classList.toggle("in", !!session);
- if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = "Signed in as " + n; page(); }
- else document.title = "Life Tracker";
+ if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = $("who2").textContent = "Signed in as " + n;
+  if (uid !== u.id) { uid = u.id; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
+  page(); }
+ else { uid = null; setDrawer(false); document.title = "Life Tracker"; }
 }
 $("t-in").onclick = () => setMode("in");
 $("t-up").onclick = () => setMode("up");
