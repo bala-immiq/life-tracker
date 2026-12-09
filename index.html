@@ -239,6 +239,11 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .bk{padding:10px 0;border-bottom:1px solid #221d2d}
 .bk .pbar{margin-top:8px}
 @media(max-width:420px){.tgrid b{font-size:18px}}
+.vis{flex:none;width:auto;min-height:44px;margin:0;padding:0 14px}
+.hrow .vis.out{margin:0}
+.wdays{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wd{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid #2b2537;border-radius:10px;font-size:14px}
+.wd input{width:16px;height:16px;min-height:0;margin:0;accent-color:#c81d77}
 @media(max-width:480px){.cfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nrow{grid-template-columns:86px minmax(0,1fr) auto}.big2{font-size:30px}}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
@@ -335,7 +340,7 @@ const ROUTES = {
  "health-mental": { t: "Mental", d: "Rest, reading, faith and a calm mind.", icon: "mental", kids: ["health-mental-sleep", "health-mental-reading", "health-mental-spiritual", "health-mental-relaxation"] },
  "health-mental-sleep": { t: "Sleep", d: "Bedtime, wake time and good rest.", icon: "sleep", view: "slp" },
  "health-mental-reading": { t: "Reading Books", d: "Books and pages read.", icon: "reading", view: "rd" },
- "health-mental-spiritual": { t: "Spiritual", d: "Prayer, gratitude and inner peace.", icon: "spiritual" },
+ "health-mental-spiritual": { t: "Spiritual", d: "Temple visits and spiritual trips.", icon: "spiritual", view: "sp" },
  "health-mental-relaxation": { t: "Relaxation", d: "Breathing, calm and unwinding.", icon: "relaxation" },
  "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration", view: "hyd" },
  "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene", view: "hyg" },
@@ -346,7 +351,8 @@ const ROUTES = {
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
  settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
- "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep", "settings-health-reading"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep", "settings-health-reading", "settings-health-spiritual"] },
+ "settings-health-spiritual": { t: "Spiritual", d: "Temples, schedules and trips.", icon: "spiritual", view: "spset" },
  "settings-health-reading": { t: "Reading", d: "Daily goal and your book details.", icon: "reading", view: "rdset" },
  "settings-health-sleep": { t: "Sleep", d: "Hours, bed time and wake time.", icon: "sleep", view: "slpset" },
  "settings-health-intake": { t: "Intake", d: "Nutrient targets, outside food and your own foods.", icon: "intake", view: "intset" },
@@ -620,7 +626,7 @@ async function vActSet(el, g) {
  render();
 }
 
-function abars(list, range, W, U, cap) {
+function abars(list, range, W, U, cap, lab) {
  const H = 220, L = 46, B = 26, T = 12, Rp = 6;
  const tmax = Math.max(0, ...list.map(x => x.t || 0)), top = Math.max(1, tmax, ...list.map(x => x.v)) * 1.1;
  const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - Rp) / list.length;
@@ -636,7 +642,7 @@ function abars(list, range, W, U, cap) {
   if (x.t != null) path += (pt != null ? "L" : "M") + x0.toFixed(1) + "," + y(x.t).toFixed(1) + "L" + (x0 + bw).toFixed(1) + "," + y(x.t).toFixed(1);
   pt = x.t;
   const dt = new Date(x.d + "T12:00:00");
-  if (range === 7 || i % 5 === 4) s += '<text x="' + (bx + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (range === 7 ? dt.toLocaleDateString("en-IN", { weekday: "short" }) : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
+  if (lab || range === 7 || i % 5 === 4) s += '<text x="' + (bx + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (lab ? lab(x, i) : range === 7 ? dt.toLocaleDateString("en-IN", { weekday: "short" }) : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
  });
  if (path) s += '<path d="' + path + '" fill="none" stroke="#ff8ac4" stroke-width="2" stroke-dasharray="5 4"/>';
  return '<div class="chart">' + s + '</svg></div>';
@@ -1262,6 +1268,180 @@ async function vReadSet(el, g) {
  };
  render();
 }
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const dow = d => new Date(d + "T12:00:00").getDay();
+let spP = null;
+async function seedSp() {
+ const d = today();
+ const r = await sb.from("spiritual_places").insert([{ name: "Vinayagar Temple", kind: "daily", weekdays: [], start_date: d }, { name: "Mariyamman Temple", kind: "daily", weekdays: [], start_date: d }, { name: "Maruthamalai", kind: "weekly", weekdays: [0], start_date: d }]);
+ if (r.error) throw r.error;
+}
+async function loadSp(seeded) {
+ const [a, b] = await Promise.all([sb.from("spiritual_places").select("id,name,kind,weekdays,start_date,stop_date").order("id"), sb.from("spiritual_visits").select("id,place_id,day,note").order("day")]);
+ if (a.error) throw a.error;
+ if (b.error) throw b.error;
+ if (!a.data.length && !seeded) { await seedSp(); return loadSp(true); }
+ return { places: a.data.map(p => Object.assign(p, { weekdays: (p.weekdays || []).map(Number) })), visits: b.data || [] };
+}
+function getSp(force) {
+ if (force || !spP) { const p = loadSp(false); spP = p; p.catch(() => { if (spP === p) spP = null; }); }
+ return spP;
+}
+const dueOn = (p, d) => p.kind !== "trip" && d >= p.start_date && (!p.stop_date || d < p.stop_date) && (p.kind === "daily" || p.weekdays.includes(dow(d)));
+const schedTxt = p => p.kind === "daily" ? "Every day" : p.kind === "weekly" ? "Every " + (p.weekdays.length === 7 ? "day" : p.weekdays.slice().sort().map(i => WDL[i]).join(", ")) : "Trip";
+const isExtra = (p, d) => p.kind === "trip" || (d >= p.start_date && (!p.stop_date || d < p.stop_date) && !dueOn(p, d));
+const spLv = (m, n) => !n || !m ? 0 : m === n ? 3 : m / n >= 0.5 ? 2 : 1;
+function spDay(S, d) {
+ const due = S.places.filter(p => dueOn(p, d)), set = new Set(S.visits.filter(v => v.day === d).map(v => v.place_id));
+ return { n: due.length, m: due.filter(p => set.has(p.id)).length, due, set };
+}
+
+async function vSpir(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ let S;
+ try { S = await getSp(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ let sel = today(), msg = ["", ""], tmsg = ["", ""];
+ const render = () => {
+  const td = today(), st = spDay(S, sel), lv = spLv(st.m, st.n);
+  const trips = S.visits.filter(v => { const p = S.places.find(x => x.id === v.place_id); return p && isExtra(p, v.day); }).slice().reverse().slice(0, 10);
+  let h = '<div class="hyd"><div class="box center"><label for="spd" style="margin:0 0 6px">Day</label><input id="spd" type="date" max="' + td + '" value="' + sel + '" style="max-width:220px;margin:0 auto">' +
+   (st.n ? '<p><span class="status st-' + lv + '">' + LV[lv] + '</span></p><p class="muted">' + (st.m === st.n ? 'All visits done' + (sel === td ? ' today' : '') + '. Well done!' : st.m + ' of ' + st.n + ' visits done') + '</p>' : '<p class="muted">Nothing scheduled ' + (sel === td ? 'today' : 'on this day') + '.</p>') + '</div>';
+  h += st.due.map(p => { const done = st.set.has(p.id); return '<div class="box hrow' + (done ? ' met' : '') + '"><span class="ic">' + svg("spiritual") + '</span><div class="hinfo"><b>' + esc(p.name) + '</b><span>' + schedTxt(p) + '</span></div><button class="' + (done ? 'go vis' : 'out vis') + '" type="button" data-v="' + p.id + '" aria-pressed="' + done + '">' + (done ? '✓ Visited' : 'Mark visited') + '</button></div>'; }).join("");
+  h += '<p class="msg ' + msg[1] + '" role="status">' + esc(msg[0]) + '</p>';
+  const weekly = S.places.filter(p => p.kind === "weekly" && !p.stop_date);
+  if (weekly.length) {
+   h += '<div class="box"><b>This week</b>' + weekly.map(p => {
+    const days = []; for (let i = 0; i < 7; i++) { const d = daysAgo(i); if (dueOn(p, d)) days.push(d); }
+    const last = days[0], done = last && S.visits.some(v => v.place_id === p.id && v.day === last);
+    let next = ""; for (let i = 1; i <= 7; i++) { const x = new Date(td + "T12:00:00"); x.setDate(x.getDate() + i); if (p.weekdays.includes(x.getDay())) { next = WDL[x.getDay()]; break; } }
+    return '<div class="lrow"><span>' + esc(p.name) + '<br><small>' + schedTxt(p) + (next ? ' · next: ' + next : '') + '</small></span><span class="tag' + (done ? ' on' : '') + '">' + (!last ? 'Not due yet' : done ? 'Visited ' + (last === td ? 'today' : WD[dow(last)]) : 'Missed ' + (last === td ? 'today so far' : WD[dow(last)])) + '</span></div>';
+   }).join("") + '</div>';
+  }
+  h += '<form class="box" id="stf" novalidate><b class="exn">Log a trip or extra visit</b><p class="muted">For temple trips, a spiritual tour, or any visit that is not on your schedule.</p><label for="stp">Place</label><input id="stp" name="p" maxlength="60" list="stl" placeholder="e.g. Palani, Thiruchendur" autocomplete="off"><datalist id="stl">' + S.places.map(p => '<option value="' + esc(p.name) + '">').join("") + '</datalist>' +
+   '<div class="grid2"><div><label for="std">Date</label><input id="std" name="d" type="date" max="' + td + '" value="' + td + '"></div><div><label for="stn">Note (optional)</label><input id="stn" name="n" maxlength="200" placeholder="e.g. with family"></div></div><button class="go" type="submit">Save visit</button><p class="msg ' + tmsg[1] + '" role="status">' + esc(tmsg[0]) + '</p></form>';
+  if (trips.length) h += '<div class="box"><b>Trips and extra visits</b>' + trips.map(v => { const p = S.places.find(x => x.id === v.place_id); return '<div class="lrow"><span><b>' + esc(p.name) + '</b> · ' + dayName(v.day) + (v.note ? '<br><small>' + esc(v.note) + '</small>' : '') + '</span><button class="rm2" type="button" data-dv="' + v.id + '">Delete</button></div>'; }).join("") + '</div>';
+  h += '<p class="muted"><a class="link" href="#settings-health-spiritual">Add or change temples and schedules</a></p></div>';
+  el.innerHTML = h;
+  $("spd").onchange = () => { const v = $("spd").value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= today()) { sel = v; msg = ["", ""]; render(); } };
+  el.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.v, ex = S.visits.find(v => v.place_id === id && v.day === sel);
+   b.disabled = true; msg = ["", ""];
+   const r = ex ? await sb.from("spiritual_visits").delete().eq("id", ex.id) : await sb.from("spiritual_visits").insert({ place_id: id, day: sel });
+   if (g !== gen) return;
+   if (r.error) msg = ["Not saved: " + r.error.message, "err"];
+   else { try { S = await getSp(true); } catch (err) { msg = ["Could not refresh: " + err.message, "err"]; } }
+   if (g === gen) render();
+  });
+  const tf = $("stf");
+  tf.onsubmit = async ev => {
+   ev.preventDefault();
+   const name = tf.elements.p.value.trim().replace(/\s+/g, " "), d = tf.elements.d.value, note = tf.elements.n.value.trim();
+   const bad = !name ? "Enter the place." : !/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today() ? "Pick today or an earlier date." : "";
+   if (bad) return fmsg(tf, bad, "err");
+   let p = S.places.find(x => x.name.toLowerCase() === name.toLowerCase());
+   if (p && S.visits.some(v => v.place_id === p.id && v.day === d)) return fmsg(tf, "You already logged " + p.name + " on this day.", "err");
+   tf.querySelector(".go").disabled = true;
+   try {
+    if (!p) { const r = await sb.from("spiritual_places").insert({ name, kind: "trip", weekdays: [], start_date: d }).select("id").single(); if (r.error) throw r.error; p = { id: r.data.id }; }
+    const r2 = await sb.from("spiritual_visits").insert({ place_id: p.id, day: d, note: note || null });
+    if (r2.error) throw r2.error;
+    S = await getSp(true); tmsg = [name + " saved.", "ok"];
+   } catch (err) { S = await getSp(true).catch(() => S); tmsg = ["Not saved: " + err.message, "err"]; }
+   if (g === gen) render();
+  };
+  el.querySelectorAll("[data-dv]").forEach(b => b.onclick = async () => {
+   b.disabled = true;
+   const r = await sb.from("spiritual_visits").delete().eq("id", +b.dataset.dv);
+   if (g !== gen) return;
+   if (r.error) tmsg = ["Could not delete: " + r.error.message, "err"]; else { S = await getSp(true).catch(() => S); tmsg = ["Deleted.", "ok"]; }
+   if (g === gen) render();
+  });
+ };
+ render();
+}
+
+function spgrid(S, list, range, W) {
+ const rows = S.places.filter(p => p.kind !== "trip" && list.some(x => dueOn(p, x.d)));
+ const L = 112, Rp = 6, T = 6, rowH = 30, B = 26, H = T + rowH * Math.max(1, rows.length) + B, cw = (W - L - Rp) / list.length;
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Temple visits, last ' + range + ' days">';
+ rows.forEach((p, r) => {
+  const y = T + r * rowH, nm = p.name.length > 13 ? p.name.slice(0, 12) + "…" : p.name;
+  s += '<text x="' + (L - 8) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="end" fill="#a89fba" font-size="11">' + esc(nm) + '</text>';
+  list.forEach((x, j) => {
+   const due = dueOn(p, x.d), done = S.visits.some(v => v.place_id === p.id && v.day === x.d), w = Math.max(3, cw * 0.78);
+   const fill = done ? "#ff5fb0" : due ? "#ff8a7a55" : "#1e1929";
+   s += '<rect x="' + (L + j * cw + (cw - w) / 2).toFixed(1) + '" y="' + (y + 4) + '" width="' + w.toFixed(1) + '" height="' + (rowH - 8) + '" rx="' + Math.min(5, w / 2).toFixed(1) + '" fill="' + fill + '"><title>' + x.d + ': ' + esc(p.name) + ' ' + (done ? 'visited' : due ? 'missed' : 'not scheduled') + '</title></rect>';
+  });
+ });
+ list.forEach((x, j) => {
+  const dt = new Date(x.d + "T12:00:00");
+  if (range === 7 || j % 5 === 4) s += '<text x="' + (L + j * cw + cw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (range === 7 ? WD[dt.getDay()] : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
+ });
+ return '<div class="chart">' + s + '</svg></div>';
+}
+
+async function vSpirSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ let S;
+ try { S = await getSp(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ const notes = {}, armed = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const clear = () => { for (const k in notes) delete notes[k]; };
+ const kindSel = (k, id) => '<label for="k' + id + '">Schedule</label><select id="k' + id + '" name="k"><option value="daily"' + (k === "daily" ? ' selected' : '') + '>Every day</option><option value="weekly"' + (k === "weekly" ? ' selected' : '') + '>Certain days of the week</option><option value="trip"' + (k === "trip" ? ' selected' : '') + '>Trip only (no schedule)</option></select>';
+ const days = (wd, id, k) => '<div class="wdays' + (k === "weekly" ? '' : ' hide') + '" data-wd="' + id + '">' + WD.map((n, i) => '<label class="wd"><input type="checkbox" name="w' + i + '"' + (wd.includes(i) ? ' checked' : '') + '>' + n + '</label>').join("") + '</div>';
+ const readForm = f => { const k = f.elements.k.value, w = WD.map((_, i) => i).filter(i => f.elements["w" + i].checked); return { name: f.elements.n.value.trim().replace(/\s+/g, " "), kind: k, weekdays: k === "weekly" ? w : [] }; };
+ const check = (v, id) => !v.name ? "Enter a name." : S.places.some(p => p.id !== id && p.name.toLowerCase() === v.name.toLowerCase()) ? "You already have a place with this name." : v.kind === "weekly" && !v.weekdays.length ? "Pick at least one day." : "";
+ const render = () => {
+  const td = today();
+  el.innerHTML = '<p class="muted" style="margin:0">Changing a schedule also changes how past days are counted. Stop a place instead if you no longer go there.</p>' +
+   S.places.map(p => { const stopped = !!p.stop_date; return '<form class="box ex" data-pl="' + p.id + '" novalidate><b class="exn">' + esc(p.name) + '</b><span class="tag' + (stopped ? '' : ' on') + '">' + (stopped ? 'Stopped' : p.kind === "trip" ? 'Trip' : 'Active') + '</span><p class="muted">' + schedTxt(p) + ' · since ' + nice(p.start_date) + '</p>' +
+    '<label for="n' + p.id + '">Name</label><input id="n' + p.id + '" name="n" maxlength="60" value="' + esc(p.name) + '">' + kindSel(p.kind, p.id) + days(p.weekdays, p.id, p.kind) +
+    '<div class="acts"><button class="go" type="submit">Save</button>' + (p.kind !== "trip" ? (stopped ? '<button class="out" type="button" data-res="' + p.id + '">Resume</button>' : '<button class="out" type="button" data-stop="' + p.id + '">Stop</button>') : '') + '<button class="out" type="button" data-delp="' + p.id + '">' + (armed[p.id] ? 'Tap again to delete' : 'Delete') + '</button></div>' + note("p" + p.id) + '</form>'; }).join("") +
+   '<form class="box ex" id="spa" novalidate><b class="exn">Add a temple or place</b><label for="nnew">Name</label><input id="nnew" name="n" maxlength="60" placeholder="e.g. Murugan Temple" autocomplete="off">' + kindSel("daily", "new") + days([], "new", "daily") +
+   '<label for="snew">Start date</label><input id="snew" name="s" type="date" value="' + td + '"><div class="acts"><button class="go" type="submit">Add place</button></div>' + note("add") + '</form>';
+  el.querySelectorAll("select[name=k]").forEach(s => s.onchange = () => { s.form.querySelector(".wdays").classList.toggle("hide", s.value !== "weekly"); });
+  el.querySelectorAll("form[data-pl]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const id = +f.dataset.pl, v = readForm(f), bad = check(v, id);
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const r = await sb.from("spiritual_places").update(v).eq("id", id);
+   if (r.error) notes["p" + id] = ["Could not save: " + r.error.message, "err"]; else { S = await getSp(true).catch(() => S); notes["p" + id] = ["Saved.", "ok"]; }
+   if (g === gen) render();
+  });
+  el.querySelectorAll("[data-stop],[data-res]").forEach(b => b.onclick = async () => {
+   clear(); b.disabled = true;
+   const id = +(b.dataset.stop || b.dataset.res), stop = !!b.dataset.stop, td2 = today();
+   const r = await sb.from("spiritual_places").update(stop ? { stop_date: td2 } : { stop_date: null, start_date: td2 }).eq("id", id);
+   if (r.error) notes["p" + id] = ["Could not save: " + r.error.message, "err"]; else { S = await getSp(true).catch(() => S); notes["p" + id] = [stop ? "Stopped from today. Your visits are kept." : "Resumed. Counting starts again from today.", "ok"]; }
+   if (g === gen) render();
+  });
+  el.querySelectorAll("[data-delp]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.delp; clear();
+   if (!armed[id]) { for (const k in armed) delete armed[k]; armed[id] = true; notes["p" + id] = ["This also deletes all its visits. Tap again to delete.", "err"]; return render(); }
+   b.disabled = true;
+   const r = await sb.from("spiritual_places").delete().eq("id", id);
+   delete armed[id];
+   if (r.error) notes["p" + id] = ["Could not delete: " + r.error.message, "err"]; else { S = await getSp(true).catch(() => S); notes.add = ["Place deleted.", "ok"]; }
+   if (g === gen) render();
+  });
+  const af = $("spa");
+  af.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const v = readForm(af), s = af.elements.s.value, bad = check(v, null) || (!/^\d{4}-\d{2}-\d{2}$/.test(s) ? "Pick a start date." : "");
+   if (bad) return fmsg(af, bad, "err");
+   af.querySelector(".go").disabled = true;
+   const r = await sb.from("spiritual_places").insert(Object.assign(v, { start_date: s }));
+   if (r.error) notes.add = ["Could not save: " + r.error.message, "err"]; else { S = await getSp(true).catch(() => S); notes.add = [v.name + " added.", "ok"]; }
+   if (g === gen) render();
+  };
+ };
+ render();
+}
 function grid(list, range, W) {
  const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hygiene per day, last ' + range + ' days">';
@@ -1346,9 +1526,9 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const [ra, rb, actErr, rc, rd, re, rf] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29)), loadRead().then(x => x, err => ({ error: err }))]);
+ const [ra, rb, actErr, rc, rd, re, rf, rg] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29)), loadRead().then(x => x, err => ({ error: err })), getSp().then(x => x, err => ({ error: err }))]);
  if (g !== gen) return;
- const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error || rf.error, data = ra.data;
+ const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error || rf.error || rg.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
  const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
  const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
@@ -1397,6 +1577,13 @@ async function vDash(el, g) {
  let rStreak = 0; for (let i = rT ? 0 : 1; i < 30 && (RA.byDay[daysAgo(i)] || 0) > 0; i++) rStreak++;
  const rBook = RA.speed && RA.perDay30 ? Math.ceil(250 / RA.speed * 60 / RA.perDay30) : 0;
  let rangeR = 7;
+ const SP = rg && rg.places ? rg : { places: [], visits: [] }, spT = spDay(SP, td);
+ let spM7 = 0, spN7 = 0; for (let i = 0; i < 7; i++) { const x = spDay(SP, daysAgo(i)); spM7 += x.m; spN7 += x.n; }
+ let spStreak = 0; for (let i = spT.n && spT.m < spT.n ? 1 : 0; i < 60; i++) { const x = spDay(SP, daysAgo(i)); if (!x.n) continue; if (x.m < x.n) break; spStreak++; }
+ const spWeeks = []; for (let w = 7; w >= 0; w--) { let m = 0, n = 0; for (let i = 7 * w; i < 7 * w + 7; i++) { const x = spDay(SP, daysAgo(i)); m += x.m; n += x.n; } spWeeks.push({ d: daysAgo(7 * w + 6), v: n ? Math.round(m / n * 100) : 0, t: n ? 100 : null, w }); }
+ const spTrips = SP.visits.filter(v => { const p = SP.places.find(x => x.id === v.place_id); return p && isExtra(p, v.day); }).slice().reverse();
+ const spYear = spTrips.filter(v => v.day.slice(0, 4) === td.slice(0, 4)).length;
+ let rangeSp = 7;
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -1455,6 +1642,17 @@ async function vDash(el, g) {
    '<div class="legend"><span><i style="background:#ff5fb0"></i>Goal reached</span><span><i style="background:#8a3fd0"></i>Below goal</span><span><i class="dash"></i>' + RD.goal + ' min goal</span></div></div>' +
    '<div class="box"><b>Your books</b>' + (RDd.books.length ? rCur.map(b => { const s = bStat(b, RDd.logs); return '<div class="bk"><div class="row" style="margin:0"><span>' + esc(b.title) + '</span><small class="muted">' + Math.round(s.pct) + '%</small></div><div class="pbar"><i style="width:' + s.pct.toFixed(1) + '%"></i></div><small class="muted">Page ' + s.cur + ' of ' + b.total_pages + ' · ' + hmShort(s.mins) + ' so far</small></div>'; }).join("") +
     rFin.slice(0, 5).map(b => { const s = bStat(b, RDd.logs), days = Math.round((new Date(b.end_date) - new Date(b.start_date)) / 864e5) + 1; return '<div class="lrow"><span>' + esc(b.title) + '<br><small>' + days + (days === 1 ? ' day' : ' days') + ' · ' + b.total_pages + ' pages · ' + hmShort(s.mins) + (s.speed ? ' · ' + Math.round(s.speed) + ' pages/h' : '') + '</small></span><span class="tag">Done</span></div>'; }).join("") : '<p class="muted">No books yet. Open <a href="#health-mental-reading" style="color:#ff8ac4">Reading Books</a> to add one.</p>') + '</div>';
+  const spW = Math.max(280, Math.min(900, el.clientWidth - 42));
+  el.innerHTML += '<h2 class="sec dsec">Spiritual</h2><div class="kpis">' +
+   kpi("Today", spT.n ? spT.m + " of " + spT.n + " visits" : "Nothing due", spT.n ? LV[spLv(spT.m, spT.n)] : "no visit scheduled", spT.n ? spLv(spT.m, spT.n) : 0) +
+   kpi("Last 7 days", spN7 ? Math.round(spM7 / spN7 * 100) + "%" : "–", spN7 ? spM7 + " of " + spN7 + " scheduled visits" : "of scheduled visits") +
+   kpi("Streak", spStreak + (spStreak === 1 ? " day" : " days"), "all visits done") + kpi("Trips", spYear, "trips and extra visits, " + td.slice(0, 4)) + '</div>' +
+   '<div class="box"><div class="row"><b>Temple visits</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-spr="' + n + '"' + (rangeSp === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+   (SP.places.some(p => p.kind !== "trip") ? spgrid(SP, hy.slice(-rangeSp), rangeSp, spW) + '<div class="legend"><span><i style="background:#ff5fb0"></i>Visited</span><span><i style="background:#ff8a7a55"></i>Missed</span><span><i style="background:#1e1929;border:1px solid #2b2537"></i>Not scheduled</span></div>' : '<p class="muted">No scheduled temples. Add one in Settings.</p>') + '</div>' +
+   '<div class="box"><b>Week by week</b><p class="muted" style="margin:2px 0 8px">Share of scheduled visits done each week.</p>' + abars(spWeeks, 8, spW, "%", null, (x, i) => x.w === 0 ? "Now" : i % 2 ? "" : new Date(x.d + "T12:00:00").getDate() + "/" + (new Date(x.d + "T12:00:00").getMonth() + 1)) +
+   '<div class="legend"><span><i style="background:#ff5fb0"></i>Every visit done</span><span><i style="background:#8a3fd0"></i>Some missed</span><span><i class="dash"></i>100%</span></div></div>' +
+   '<div class="box"><b>Trips and extra visits</b>' + (spTrips.length ? '<ul class="tl">' + spTrips.slice(0, 10).map(v => { const p = SP.places.find(x => x.id === v.place_id); return '<li class="up">' + esc(p.name) + (v.note ? ' · ' + esc(v.note) : '') + '<small>' + nice(v.day) + '</small></li>'; }).join("") + '</ul>' : '<p class="muted">No trips yet. Log one on the <a href="#health-mental-spiritual" style="color:#ff8ac4">Spiritual</a> page.</p>') + '</div>';
+  el.querySelectorAll(".seg button[data-spr]").forEach(b => b.onclick = () => { rangeSp = +b.dataset.spr; draw(); });
   el.querySelectorAll(".seg button[data-rr]").forEach(b => b.onclick = () => { rangeR = +b.dataset.rr; draw(); });
   el.querySelectorAll(".seg button[data-sr]").forEach(b => b.onclick = () => { rangeS = +b.dataset.sr; draw(); });
   el.querySelectorAll(".seg button[data-im]").forEach(b => b.onclick = () => { iMode = b.dataset.im; draw(); });
@@ -1517,7 +1715,7 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet };
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet, sp: vSpir, spset: vSpirSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
@@ -1550,9 +1748,9 @@ function show(session) {
  $("app").classList.toggle("hide", !session);
  document.body.classList.toggle("in", !!session);
  if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = $("who2").textContent = "Signed in as " + n;
-  if (uid !== u.id) { uid = u.id; actP = null; EX = []; cfP = null; CF = []; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
+  if (uid !== u.id) { uid = u.id; actP = null; EX = []; cfP = null; CF = []; spP = null; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
   page(); }
- else { uid = null; actP = null; EX = []; cfP = null; CF = []; setDrawer(false); document.title = "Life Tracker"; }
+ else { uid = null; actP = null; EX = []; cfP = null; CF = []; spP = null; setDrawer(false); document.title = "Life Tracker"; }
 }
 $("t-in").onclick = () => setMode("in");
 $("t-up").onclick = () => setMode("up");
