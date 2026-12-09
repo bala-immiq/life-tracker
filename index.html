@@ -158,6 +158,31 @@ body.in{display:block;padding:0}
 .minus.sm,.plus.sm{width:44px;height:44px;box-shadow:none}
 .minus.sm svg,.plus.sm svg{width:22px;height:22px}
 .content .sec.dsec{margin-top:34px}
+.arow{display:flex;align-items:center;gap:14px}
+.arow .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#c81d77,#6710c2)}
+.arow .ic svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.box.met{border-color:#c81d77}
+.pbar{height:8px;border-radius:4px;background:#2b2537;overflow:hidden;margin-top:14px}
+.pbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#c81d77,#6710c2)}
+.atype{display:flex;gap:8px;margin-top:12px}
+.atype input{flex:1;min-width:0}
+.atype .go,.lvlup .go,.ex .acts .go{width:auto;margin:0;padding:0 20px}
+.lvlup{border-color:#8a3fd0;background:linear-gradient(135deg,#c81d771f,#6710c21f)}
+.lvlup .big{margin:8px 0 0;font:700 19px Outfit,sans-serif}
+.lvlup .acts,.ex .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.lvlup .out,.ex .acts .out{margin:0;min-height:48px}
+.exn{font:700 19px Outfit,sans-serif}
+.ex .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.tag{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:#2b2537;color:#d9cfe8;font-size:12px;font-weight:800;vertical-align:3px}
+.tag.on{background:#c81d7733;color:#ff8ac4}
+select{width:100%;min-height:46px;border:1.5px solid #2b2537;background:#0e0c14;border-radius:12px;padding:10px 12px;font:16px "Nunito Sans",sans-serif;color:#f4effa;color-scheme:dark}
+select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
+.seg.wrap{flex-wrap:wrap}
+.tl{list-style:none;margin:10px 0 0 6px;padding:0 0 0 18px;border-left:2px solid #2b2537}
+.tl li{position:relative;padding:7px 0;font-size:15px}
+.tl li::before{content:"";position:absolute;left:-25px;top:14px;width:12px;height:12px;border-radius:50%;background:#2b2537}
+.tl li.up::before{background:linear-gradient(135deg,#c81d77,#6710c2)}
+.tl li small{display:block;color:#a89fba;font-size:13px}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 </style>
@@ -242,6 +267,10 @@ const IC = {
  brush: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
  bath: '<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M6 20l-1 2M18 20l1 2"/>',
  motion: '<path d="M6 3h6v8H6zM4 11h16a8 8 0 0 1-8 8H8a4 4 0 0 1-4-4zM9 19v2h6v-2"/>',
+ u_steps: '<path d="M8 15c-1.6 0-3-1.3-3-4.2C5 8 6.3 5 8 5s3 3 3 5.8c0 2.9-1.4 4.2-3 4.2zM7 18.5h2M16 10c1.6 0 3-1.3 3-4.2 0-1.8-1.3-3.8-3-3.8s-3 2-3 3.8C13 8.7 14.4 10 16 10zM15 13.5h2"/>',
+ u_count: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+ u_minutes: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ u_km: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',
  intake: '<path d="M3 11h18a9 9 0 0 1-18 0zM7 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4M17 7c0-2 2-2 2-4"/>'};
 const ROUTES = {
  health: { t: "Health", d: "Strong in body and mind.", kids: ["health-physical", "health-mental"] },
@@ -253,14 +282,15 @@ const ROUTES = {
  "health-mental-relaxation": { t: "Relaxation", d: "Breathing, calm and unwinding.", icon: "relaxation" },
  "health-physical-hydration": { t: "Hydration", d: "Water through the day.", icon: "hydration", view: "hyd" },
  "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene", view: "hyg" },
- "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity" },
+ "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity", view: "act" },
  "health-physical-intake": { t: "Intake", d: "Food and nutrition.", icon: "intake" },
  wealth: { t: "Wealth", d: "Spending, savings, debt and building wealth." },
  skill: { t: "Skill", d: "Hard skills and soft skills on the way to spatial computing." },
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
  settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
- "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene"] },
+ "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity"] },
+ "settings-health-activity": { t: "Activity", d: "Exercises, daily targets and level-up steps.", icon: "activity", view: "actset" },
  "settings-health-hygiene": { t: "Hygiene", d: "Daily targets for brush, bath and motion.", icon: "hygiene", view: "hygset" },
  "settings-health-hydration": { t: "Hydration", d: "Amount per tap, daily goal and levels.", icon: "hydration", view: "hydset" }};
 const drawer = $("drawer");
@@ -336,6 +366,217 @@ async function vHyg(el, g) {
   if (error) { logs.splice(Math.min(i, logs.length), 0, row); note("Could not remove: " + error.message); draw(); }
  }
  draw();
+}
+const UNIT = { steps: { u: "steps", type: true, step: 500 }, count: { u: "reps", inc: 1, step: 2 }, minutes: { u: "min", inc: 5, step: 5 }, km: { u: "km", type: true, step: 0.5 } };
+const num = v => (Math.round(v * 100) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const nice = d => new Date(d + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+let EX = [], actP = null;
+function tOn(e, d) { let v = null; for (const t of e.tg) { if (t.d <= d) v = t.v; else break; } return v; }
+function curFrom(e, d) { let f = null; for (const t of e.tg) { if (t.d <= d) f = t.d; else break; } return f; }
+const actLv = (m, n) => !n || !m ? 0 : m === n ? 3 : m / n >= 0.5 ? 2 : 1;
+async function seedAct() {
+ const { data, error } = await sb.from("exercises").insert([{ name: "Steps", unit: "steps", level_step: 500 }, { name: "Pushups", unit: "count", level_step: 2 }]).select("id,name");
+ if (error) throw error;
+ const tv = { Steps: 6000, Pushups: 5 }, day = today();
+ const r = await sb.from("exercise_targets").insert(data.map(x => ({ exercise_id: x.id, from_day: day, target: tv[x.name] })));
+ if (r.error) throw r.error;
+}
+async function loadAct(seeded) {
+ const [a, b] = await Promise.all([sb.from("exercises").select("id,name,unit,level_step").order("id"), sb.from("exercise_targets").select("exercise_id,from_day,target").order("from_day")]);
+ if (a.error) throw a.error;
+ if (b.error) throw b.error;
+ if (!a.data.length && !seeded) { await seedAct(); return loadAct(true); }
+ EX = a.data.map(e => ({ id: e.id, name: e.name, unit: e.unit, step: Number(e.level_step), tg: b.data.filter(t => t.exercise_id === e.id).map(t => ({ d: t.from_day, v: t.target == null ? null : Number(t.target) })) }));
+}
+function getAct(force) {
+ if (force || !actP) { const p = loadAct(false); actP = p; p.catch(() => { if (actP === p) actP = null; }); }
+ return actP;
+}
+async function setTarget(e, v) {
+ const day = today();
+ let r;
+ if (e.tg.length && e.tg[0].d > day) r = await sb.from("exercise_targets").upsert({ exercise_id: e.id, from_day: e.tg[0].d, target: v }, { onConflict: "exercise_id,from_day" });
+ else {
+  let prev; for (const t of e.tg) if (t.d < day) prev = t.v;
+  r = prev !== undefined && prev === v
+   ? await sb.from("exercise_targets").delete().eq("exercise_id", e.id).eq("from_day", day)
+   : await sb.from("exercise_targets").upsert({ exercise_id: e.id, from_day: day, target: v }, { onConflict: "exercise_id,from_day" });
+ }
+ if (r.error) throw r.error;
+ await getAct(true);
+}
+const MINUS = '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>', PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+
+async function vAct(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ try { await getAct(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ const day = today();
+ const { data, error } = await sb.from("activity_logs").select("id,exercise_id,day,amount").gte("day", daysAgo(7));
+ if (g !== gen) return;
+ if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
+ const logs = (data || []).map(x => ({ id: x.id, ex: x.exercise_id, d: x.day, a: Number(x.amount) }));
+ const sum = (id, d) => logs.reduce((s, x) => s + (x.ex === id && x.d === d ? x.a : 0), 0);
+ const find = id => EX.find(e => e.id === +id);
+ const dis = {}, dk = (e, t) => "lt-lvl-" + e.id + "-" + t;
+ const isDis = k => { if (dis[k]) return true; try { return localStorage.getItem(k) === "1"; } catch (_) { return false; } };
+ let msg = "";
+ const draw = () => {
+  const act = EX.filter(e => tOn(e, day) != null);
+  if (!act.length) { el.innerHTML = '<div class="box center"><p class="muted">No active exercises today.</p><a class="link" href="#settings-health-activity">Add or resume one in Settings</a></div>'; return; }
+  const met = act.filter(e => sum(e.id, day) >= tOn(e, day)).length, lv = actLv(met, act.length);
+  let html = '<div class="hyd"><div class="box center"><span class="status st-' + lv + '">' + LV[lv] + '</span><p class="muted">' + (met === act.length ? 'All done for today. Well done!' : met + ' of ' + act.length + ' done today') + '</p></div>';
+  act.forEach(e => {
+   const cur = tOn(e, day), from = curFrom(e, day);
+   let hit = 0; for (let i = 1; i <= 7; i++) { const d = daysAgo(i); if (d >= from && sum(e.id, d) >= cur) hit++; }
+   if (hit >= 5 && !isDis(dk(e, cur))) html += '<div class="box lvlup"><b>Ready to level up?</b><p class="muted">You hit your ' + esc(e.name) + ' target on ' + hit + ' of the last 7 days.</p><p class="big">' + esc(e.name) + ': ' + num(cur) + ' → ' + num(cur + e.step) + ' ' + UNIT[e.unit].u + '</p><div class="acts"><button class="go" type="button" data-up="' + e.id + '">Level up</button><button class="out" type="button" data-no="' + e.id + '">Not now</button></div></div>';
+  });
+  act.forEach(e => {
+   const U = UNIT[e.unit], cur = tOn(e, day), v = sum(e.id, day), ok = v >= cur, has = logs.some(x => x.ex === e.id && x.d === day && x.id);
+   html += '<div class="box' + (ok ? ' met' : '') + '"><div class="arow"><span class="ic">' + svg("u_" + e.unit) + '</span><div class="hinfo"><b>' + esc(e.name) + '</b><span>' + (ok ? 'Done · ' : '') + num(v) + ' of ' + num(cur) + ' ' + U.u + '</span></div>' +
+    (U.type ? '' : '<div class="hctl"><button class="minus sm" type="button" data-m="' + e.id + '" aria-label="Remove ' + U.inc + ' ' + U.u + '"' + (has ? '' : ' disabled') + '>' + MINUS + '</button><button class="plus sm" type="button" data-p="' + e.id + '" aria-label="Add ' + U.inc + ' ' + U.u + '">' + PLUS + '</button></div>') + '</div>' +
+    (U.type ? '<form class="atype" data-t="' + e.id + '" novalidate><input type="number" inputmode="decimal" min="0" step="any" placeholder="Today\'s total ' + U.u + '" value="' + (v || "") + '" aria-label="Today\'s total ' + esc(e.name) + '"><button class="go" type="submit">Save</button></form>' : '') +
+    '<div class="pbar"><i style="width:' + Math.min(100, v / cur * 100).toFixed(1) + '%"></i></div></div>';
+  });
+  html += '<p class="msg err" role="status">' + esc(msg) + '</p><p class="muted"><a class="link" href="#settings-health-activity">Manage exercises and targets</a></p></div>';
+  el.innerHTML = html;
+  el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => add(find(b.dataset.p)));
+  el.querySelectorAll("[data-m]").forEach(b => b.onclick = () => rem(find(b.dataset.m)));
+  el.querySelectorAll("[data-t]").forEach(f => f.onsubmit = ev => { ev.preventDefault(); setTotal(find(f.dataset.t), f.querySelector("input"), f.querySelector("button")); });
+  el.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { b.disabled = true; levelUp(find(b.dataset.up)); });
+  el.querySelectorAll("[data-no]").forEach(b => b.onclick = () => { const e = find(b.dataset.no), k = dk(e, tOn(e, day)); dis[k] = true; try { localStorage.setItem(k, "1"); } catch (_) {} draw(); });
+ };
+ async function add(e) {
+  if (today() !== day) return page();
+  const row = { id: null, ex: e.id, d: day, a: UNIT[e.unit].inc };
+  logs.push(row); msg = ""; draw();
+  const r = await sb.from("activity_logs").insert({ exercise_id: e.id, day, amount: row.a }).select("id").single();
+  if (g !== gen) return;
+  if (r.error) { logs.splice(logs.indexOf(row), 1); msg = "Not saved: " + r.error.message; } else row.id = r.data.id;
+  draw();
+ }
+ async function rem(e) {
+  let i = -1; for (let j = logs.length - 1; j >= 0; j--) if (logs[j].ex === e.id && logs[j].d === day && logs[j].id) { i = j; break; }
+  if (i < 0) return;
+  const row = logs.splice(i, 1)[0]; msg = ""; draw();
+  const r = await sb.from("activity_logs").delete().eq("id", row.id);
+  if (g !== gen) return;
+  if (r.error) { logs.splice(Math.min(i, logs.length), 0, row); msg = "Could not remove: " + r.error.message; draw(); }
+ }
+ async function setTotal(e, input, btn) {
+  if (today() !== day) return page();
+  const val = Number(input.value);
+  if (input.value === "" || !Number.isFinite(val) || val < 0 || val > 1000000) { msg = "Enter today's total as a number."; return draw(); }
+  btn.disabled = true; msg = "";
+  const r1 = await sb.from("activity_logs").delete().eq("exercise_id", e.id).eq("day", day);
+  if (g !== gen) return;
+  if (r1.error) { msg = "Not saved: " + r1.error.message; return draw(); }
+  for (let j = logs.length - 1; j >= 0; j--) if (logs[j].ex === e.id && logs[j].d === day) logs.splice(j, 1);
+  if (val > 0) {
+   const r2 = await sb.from("activity_logs").insert({ exercise_id: e.id, day, amount: val }).select("id").single();
+   if (g !== gen) return;
+   if (r2.error) msg = "Not saved: " + r2.error.message; else logs.push({ id: r2.data.id, ex: e.id, d: day, a: val });
+  }
+  draw();
+ }
+ async function levelUp(e) {
+  const cur = tOn(e, day);
+  try { await setTarget(e, Math.round((cur + e.step) * 100) / 100); msg = ""; } catch (err) { msg = "Could not level up: " + err.message; }
+  if (g !== gen) return;
+  draw();
+ }
+ draw();
+}
+
+async function vActSet(el, g) {
+ el.innerHTML = '<p class="muted">Loading…</p>';
+ await ready;
+ try { await getAct(); } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return; }
+ if (g !== gen) return;
+ const notes = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const valid = (s, min) => { const n = Number(s); return s !== "" && Number.isFinite(n) && n > min && n <= 1000000 ? Math.round(n * 100) / 100 : null; };
+ const run = async (id, okText, fn) => {
+  for (const k in notes) delete notes[k];
+  try { await fn(); notes[id] = [okText, "ok"]; } catch (err) { notes[id] = ["Could not save: " + (err.message || err), "err"]; }
+  if (g === gen) render();
+ };
+ const render = () => {
+  const day = today();
+  let html = '<p class="muted" style="margin:0">A new target counts from today. Past days keep the target they had.</p>';
+  EX.forEach(e => {
+   const U = UNIT[e.unit], cur = tOn(e, day), start = e.tg.length ? e.tg[0].d : null, future = !!start && start > day;
+   const last = e.tg.slice().reverse().find(t => t.v != null), tv = future ? e.tg[0].v : cur != null ? cur : last ? last.v : "";
+   const state = future ? "Starts " + nice(start) : cur != null ? "Active" : "Stopped";
+   html += '<form class="box ex" data-x="' + e.id + '" novalidate><b class="exn">' + esc(e.name) + '</b><span class="tag' + (cur != null || future ? ' on' : '') + '">' + state + '</span><p class="muted">Unit: ' + U.u + (start && !future ? ' · since ' + nice(start) : '') + '</p><div class="grid2">' +
+    '<div><label for="t' + e.id + '">' + (cur != null || future ? 'Daily target' : 'Target when resumed') + '</label><input id="t' + e.id + '" name="t" type="number" inputmode="decimal" min="0" step="any" value="' + tv + '"></div>' +
+    '<div><label for="s' + e.id + '">Level-up step</label><input id="s' + e.id + '" name="s" type="number" inputmode="decimal" min="0" step="any" value="' + e.step + '"></div></div><div class="acts"><button class="go" type="submit">Save</button>' +
+    (future ? '' : cur != null ? '<button class="out" type="button" data-stop="' + e.id + '">Stop</button>' : '<button class="out" type="button" data-resume="' + e.id + '">Resume</button>') + '</div>' + note(e.id) + '</form>';
+  });
+  html += '<form class="box ex" id="axf" novalidate><b class="exn">Add exercise</b><label for="an">Name</label><input id="an" name="n" maxlength="40" placeholder="e.g. Pullups" autocomplete="off">' +
+   '<div class="grid2"><div><label for="au">Unit</label><select id="au" name="u"><option value="count">Reps</option><option value="steps">Steps</option><option value="minutes">Minutes</option><option value="km">Kilometres</option></select></div>' +
+   '<div><label for="at">Daily target</label><input id="at" name="t" type="number" inputmode="decimal" min="0" step="any"></div>' +
+   '<div><label for="as">Level-up step</label><input id="as" name="s" type="number" inputmode="decimal" min="0" step="any" value="2"></div>' +
+   '<div><label for="ad">Start date</label><input id="ad" name="d" type="date" value="' + day + '"></div></div>' +
+   '<div class="acts"><button class="go" type="submit">Add exercise</button></div>' + note("add") + '</form>';
+  el.innerHTML = html;
+  el.querySelectorAll("form[data-x]").forEach(f => f.onsubmit = ev => {
+   ev.preventDefault();
+   const e = EX.find(x => x.id === +f.dataset.x), fut = e.tg.length && e.tg[0].d > today(), on = fut || tOn(e, today()) != null;
+   const s = valid(f.elements.s.value, 0), t = valid(f.elements.t.value, 0);
+   if (s == null || (on && t == null)) { notes[e.id] = ["Enter numbers above 0.", "err"]; return render(); }
+   f.querySelector(".go").disabled = true;
+   run(e.id, "Saved.", async () => {
+    if (s !== e.step) { const r = await sb.from("exercises").update({ level_step: s }).eq("id", e.id); if (r.error) throw r.error; }
+    if (on && t !== (fut ? e.tg[0].v : tOn(e, today()))) await setTarget(e, t); else await getAct(true);
+   });
+  });
+  el.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => { b.disabled = true; const e = EX.find(x => x.id === +b.dataset.stop); run(e.id, "Stopped from today. Your history is kept.", () => setTarget(e, null)); });
+  el.querySelectorAll("[data-resume]").forEach(b => b.onclick = () => {
+   const e = EX.find(x => x.id === +b.dataset.resume), t = valid(b.form.elements.t.value, 0);
+   if (t == null) { notes[e.id] = ["Enter the target to resume with.", "err"]; return render(); }
+   b.disabled = true; run(e.id, "Resumed from today.", () => setTarget(e, t));
+  });
+  const af = $("axf");
+  af.elements.u.onchange = () => { af.elements.s.value = UNIT[af.elements.u.value].step; };
+  af.onsubmit = ev => {
+   ev.preventDefault();
+   const name = af.elements.n.value.trim().replace(/\s+/g, " "), unit = af.elements.u.value, t = valid(af.elements.t.value, 0), s = valid(af.elements.s.value, 0), d = af.elements.d.value;
+   const bad = !name ? "Enter a name." : EX.some(x => x.name.toLowerCase() === name.toLowerCase()) ? "You already have an exercise with this name." : t == null ? "Enter a daily target above 0." : s == null ? "Enter a level-up step above 0." : !/^\d{4}-\d{2}-\d{2}$/.test(d) ? "Pick a start date." : "";
+   if (bad) { for (const k in notes) delete notes[k]; notes.add = [bad, "err"]; return render(); }
+   af.querySelector(".go").disabled = true;
+   run("add", name + " added.", async () => {
+    const r = await sb.from("exercises").insert({ name, unit, level_step: s }).select("id").single();
+    if (r.error) throw r.error;
+    const r2 = await sb.from("exercise_targets").insert({ exercise_id: r.data.id, from_day: d, target: t });
+    await getAct(true);
+    if (r2.error) throw r2.error;
+   });
+  };
+ };
+ render();
+}
+
+function abars(list, range, W, U) {
+ const H = 220, L = 46, B = 26, T = 12, Rp = 6;
+ const tmax = Math.max(0, ...list.map(x => x.t || 0)), top = Math.max(1, tmax, ...list.map(x => x.v)) * 1.1;
+ const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - Rp) / list.length;
+ const short = v => v >= 1000 ? num(v / 1000) + "k" : num(v);
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Daily amount and target, last ' + range + ' days">';
+ (tmax ? [0, tmax / 2, tmax] : [0, top / 2.2, top / 1.1]).forEach(v => {
+  s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="#2b2537"/><text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end" fill="#a89fba" font-size="12">' + short(v) + '</text>';
+ });
+ let path = "", pt = null;
+ list.forEach((x, i) => {
+  const x0 = L + i * bw, w = bw * (range === 7 ? 0.56 : 0.66), bx = x0 + (bw - w) / 2;
+  if (x.v > 0) s += '<rect x="' + bx.toFixed(1) + '" y="' + y(x.v).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (y(0) - y(x.v)).toFixed(1) + '" rx="' + Math.min(6, w / 2).toFixed(1) + '" fill="' + (x.t == null ? "#4a4258" : x.v >= x.t ? "#ff5fb0" : "#8a3fd0") + '"><title>' + x.d + ': ' + num(x.v) + ' ' + U + (x.t != null ? ' of ' + num(x.t) : '') + '</title></rect>';
+  if (x.t != null) path += (pt != null ? "L" : "M") + x0.toFixed(1) + "," + y(x.t).toFixed(1) + "L" + (x0 + bw).toFixed(1) + "," + y(x.t).toFixed(1);
+  pt = x.t;
+  const dt = new Date(x.d + "T12:00:00");
+  if (range === 7 || i % 5 === 4) s += '<text x="' + (bx + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + (range === 7 ? dt.toLocaleDateString("en-IN", { weekday: "short" }) : dt.getDate() + "/" + (dt.getMonth() + 1)) + '</text>';
+ });
+ if (path) s += '<path d="' + path + '" fill="none" stroke="#ff8ac4" stroke-width="2" stroke-dasharray="5 4"/>';
+ return '<div class="chart">' + s + '</svg></div>';
 }
 function grid(list, range, W) {
  const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
@@ -421,9 +662,9 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const [ra, rb] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29))]);
+ const [ra, rb, actErr, rc] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29))]);
  if (g !== gen) return;
- const error = ra.error || rb.error, data = ra.data;
+ const error = ra.error || rb.error || actErr || rc.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
  const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
  const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
@@ -433,6 +674,21 @@ async function vDash(el, g) {
  const gScore = Math.round(100 * hy.slice(-7).reduce((s, x) => s + HITEMS.reduce((a, i) => a + Math.min(1, x.c[i.k] / HG[i.k]), 0), 0) / 21);
  let gStreak = 0; for (let i = gT === 3 ? 29 : 28; i >= 0 && metOf(hy[i].c) === 3; i--) gStreak++;
  let rangeG = 7;
+ const td = today(), aSum = {};
+ (rc.data || []).forEach(x => { const k = x.exercise_id + "|" + x.day; aSum[k] = (aSum[k] || 0) + Number(x.amount); });
+ const av = (e, d) => aSum[e.id + "|" + d] || 0;
+ const dayStat = d => { const act = EX.filter(e => tOn(e, d) != null); return { n: act.length, m: act.filter(e => av(e, d) >= tOn(e, d)).length }; };
+ const aT = dayStat(td), aLvT = actLv(aT.m, aT.n);
+ let aStreak = 0; for (let i = aT.n && aT.m === aT.n ? 0 : 1; i < 30; i++) { const st = dayStat(daysAgo(i)); if (!st.n || st.m < st.n) break; aStreak++; }
+ let ups = 0; const ev = [];
+ EX.forEach(e => { let p = null; e.tg.forEach((t, i) => {
+  const U = UNIT[e.unit].u, up = i > 0 && p != null && t.v != null && t.v > p;
+  const txt = i === 0 && t.v == null ? e.name + " added" : i === 0 ? e.name + " started at " + num(t.v) + " " + U : t.v == null ? e.name + " stopped" : p == null ? e.name + " resumed at " + num(t.v) + " " + U : up ? e.name + " level up: " + num(p) + " → " + num(t.v) + " " + U : e.name + " target changed: " + num(p) + " → " + num(t.v) + " " + U;
+  if (up && t.d <= td) ups++;
+  ev.push({ d: t.d, txt, up: up || i === 0 }); p = t.v; }); });
+ ev.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+ const exs = EX.filter(e => e.tg.length && e.tg[0].d <= td);
+ let selA = exs.length ? exs[0].id : null, rangeA = 7;
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -456,6 +712,16 @@ async function vDash(el, g) {
    '<div class="box"><div class="row"><b>Brush, bath and motion</b><div class="seg">' + [7, 30].map(n => '<button type="button" data-g="' + n + '"' + (rangeG === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
    (gFirst < 0 ? '<p class="muted">Nothing logged yet. Open <a href="#health-physical-hygiene" style="color:#ff8ac4">Hygiene</a> and tap +.</p>' : grid(hy.slice(-rangeG), rangeG, Math.max(280, Math.min(900, el.clientWidth - 42))) +
    '<div class="legend"><span><i style="background:#ff5fb0"></i>Done</span><span><i style="background:#8a3fd0"></i>Partly</span><span><i style="background:#2b2537"></i>Not done</span></div>') + '</div>';
+  const se = exs.find(e => e.id === selA);
+  el.innerHTML += '<h2 class="sec dsec">Activity</h2><div class="kpis">' +
+   kpi("Today", aT.m + " of " + aT.n + " done", LV[aLvT], aLvT) + kpi("Streak", aStreak + (aStreak === 1 ? " day" : " days"), "all exercises done") +
+   kpi("Active exercises", EX.filter(e => tOn(e, td) != null).length, "right now") + kpi("Level ups", ups, "so far") + '</div>' +
+   (se ? '<div class="box"><div class="row"><div class="seg wrap">' + exs.map(e => '<button type="button" data-x="' + e.id + '"' + (e.id === selA ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(e.name) + '</button>').join("") + '</div><div class="seg">' + [7, 30].map(n => '<button type="button" data-a="' + n + '"' + (rangeA === n ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + n + ' days</button>').join("") + '</div></div>' +
+    abars(hy.slice(-rangeA).map(x => ({ d: x.d, v: av(se, x.d), t: tOn(se, x.d) })), rangeA, Math.max(280, Math.min(900, el.clientWidth - 42)), UNIT[se.unit].u) +
+    '<div class="legend"><span><i style="background:#ff5fb0"></i>Target hit</span><span><i style="background:#8a3fd0"></i>Below target</span><span><i class="dash"></i>Target</span></div></div>' : '') +
+   '<div class="box"><b>Your journey</b>' + (ev.length ? '<ul class="tl">' + ev.slice(0, 15).map(x => '<li' + (x.up ? ' class="up"' : '') + '>' + esc(x.txt) + '<small>' + nice(x.d) + (x.d > td ? ' · planned' : '') + '</small></li>').join("") + '</ul>' : '<p class="muted">No exercises yet.</p>') + '</div>';
+  el.querySelectorAll(".seg button[data-x]").forEach(b => b.onclick = () => { selA = +b.dataset.x; draw(); });
+  el.querySelectorAll(".seg button[data-a]").forEach(b => b.onclick = () => { rangeA = +b.dataset.a; draw(); });
   el.querySelectorAll(".seg button[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; draw(); });
   el.querySelectorAll(".seg button[data-g]").forEach(b => b.onclick = () => { rangeG = +b.dataset.g; draw(); });
  };
@@ -512,7 +778,7 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet };
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
@@ -545,9 +811,9 @@ function show(session) {
  $("app").classList.toggle("hide", !session);
  document.body.classList.toggle("in", !!session);
  if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = $("who2").textContent = "Signed in as " + n;
-  if (uid !== u.id) { uid = u.id; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
+  if (uid !== u.id) { uid = u.id; actP = null; EX = []; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
   page(); }
- else { uid = null; setDrawer(false); document.title = "Life Tracker"; }
+ else { uid = null; actP = null; EX = []; setDrawer(false); document.title = "Life Tracker"; }
 }
 $("t-in").onclick = () => setMode("in");
 $("t-up").onclick = () => setMode("up");
