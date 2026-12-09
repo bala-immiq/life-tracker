@@ -245,6 +245,20 @@ select:focus{outline:none;border-color:#c81d77;box-shadow:0 0 0 3px #c81d7733}
 .wd{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid #2b2537;border-radius:10px;font-size:14px}
 .wd input{width:16px;height:16px;min-height:0;margin:0;accent-color:#c81d77}
 .rxn{margin-top:12px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.cp{position:relative;margin:0;display:inline-block;font-weight:400}
+.cp input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.cp span{display:block;padding:9px 14px;border:1.5px solid #2b2537;border-radius:999px;background:#14111c;color:#d9cfe8;font:700 14px "Nunito Sans",sans-serif}
+.cp input:checked+span{background:linear-gradient(135deg,#c81d77,#6710c2);border-color:transparent;color:#fff}
+.cp input:focus-visible+span{outline:3px solid #ff8ac4}
+.amt{font:700 28px Outfit,sans-serif;min-height:56px}
+.rt{display:flex;align-items:center;gap:8px;flex:none}
+.rt b.inc{color:#ff8ac4}
+.rt .rm2{min-height:32px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.kpis.money .kpi b{font-size:22px}
+.ef{padding:12px 0;border-bottom:1px solid #221d2d}
+.payf{margin-top:12px;border-top:1px solid #2b2537;padding-top:4px}
 @media(max-width:480px){.cfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nrow{grid-template-columns:86px minmax(0,1fr) auto}.big2{font-size:30px}}
 :focus-visible{outline:3px solid #ff5fb0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
@@ -327,6 +341,13 @@ const IC = {
  reading: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
  spiritual: '<path d="M12 2c2 3 2 5 0 7-2-2-2-4 0-7zM12 9v4M5 21h14M7 21c0-4 2-8 5-8s5 4 5 8"/>',
  relaxation: '<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M12 3v6M9 6l3 3 3-3"/>',
+ cf_flow: '<path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/>',
+ cf_expense: '<path d="M7 17L17 7M8 7h9v9"/>',
+ cf_income: '<path d="M17 7L7 17M16 17H7V8"/>',
+ cf_liab: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
+ cf_hist: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ cf_tag: '<path d="M20 12l-8 8-9-9V3h8z"/><path d="M7.5 7.5h.01"/>',
+ cf_asset: '<path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M2 10l10-7 10 7z"/>',
  rx_movie: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
  rx_music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  rx_nature: '<path d="M12 22v-6M12 16c-4 0-6-2.5-6-5.5 0-2 1.2-3.2 2.5-3.7C9 4.5 10.3 2 12 2s3 2.5 3.5 4.8C16.8 7.3 18 8.5 18 10.5c0 3-2 5.5-6 5.5z"/>',
@@ -356,11 +377,21 @@ const ROUTES = {
  "health-physical-hygiene": { t: "Hygiene", d: "Brushing, bathing and daily care.", icon: "hygiene", view: "hyg" },
  "health-physical-activity": { t: "Activity", d: "Steps, exercise and stamina.", icon: "activity", view: "act" },
  "health-physical-intake": { t: "Intake", d: "Food and nutrition.", icon: "intake", view: "intk" },
- wealth: { t: "Wealth", d: "Spending, savings, debt and building wealth." },
+ wealth: { t: "Wealth", d: "Spending, savings, debt and building wealth.", kids: ["wealth-cashflow", "wealth-asset"] },
+ "wealth-cashflow": { t: "Cashflow", d: "Income, expenses and what you owe.", icon: "cf_flow", kids: ["wealth-cashflow-expense", "wealth-cashflow-income", "wealth-cashflow-liability", "wealth-cashflow-history"] },
+ "wealth-asset": { t: "Asset", d: "Savings, gold, property and investments.", icon: "cf_asset" },
+ "wealth-cashflow-expense": { t: "Add Expense", d: "Record what you spent.", icon: "cf_expense", view: "cfx" },
+ "wealth-cashflow-income": { t: "Add Income", d: "Record money you received.", icon: "cf_income", view: "cfi" },
+ "wealth-cashflow-liability": { t: "Liabilities", d: "Add loans and pay them off.", icon: "cf_liab", view: "cfl" },
+ "wealth-cashflow-history": { t: "History", d: "Every income and expense, with filters.", icon: "cf_hist", view: "cfh" },
  skill: { t: "Skill", d: "Hard skills and soft skills on the way to spatial computing." },
  relationship: { t: "Relationship", d: "Time, care and memories with the people who matter." },
  dashboard: { t: "Dashboard", d: "Your progress at a glance.", view: "dash" },
- settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health"] },
+ settings: { t: "Settings", d: "Change how each tracker works.", kids: ["settings-health", "settings-wealth"] },
+ "settings-wealth": { t: "Wealth", d: "Settings for your cashflow.", icon: "wealth", kids: ["settings-wealth-cashflow", "settings-wealth-categories", "settings-wealth-liabilities"] },
+ "settings-wealth-cashflow": { t: "Cashflow", d: "Currency, month start, spending limit and savings goal.", icon: "cf_flow", view: "cfset" },
+ "settings-wealth-categories": { t: "Categories", d: "Expense and income categories and budgets.", icon: "cf_tag", view: "cfcat" },
+ "settings-wealth-liabilities": { t: "Liabilities", d: "Edit or delete your liabilities.", icon: "cf_liab", view: "cflset" },
  "settings-health": { t: "Health", d: "Settings for your health trackers.", icon: "health", kids: ["settings-health-hydration", "settings-health-hygiene", "settings-health-activity", "settings-health-intake", "settings-health-sleep", "settings-health-reading", "settings-health-spiritual", "settings-health-relaxation"] },
  "settings-health-relaxation": { t: "Relaxation", d: "Daily goal and your hobbies.", icon: "relaxation", view: "rxset" },
  "settings-health-spiritual": { t: "Spiritual", d: "Temples, schedules and trips.", icon: "spiritual", view: "spset" },
@@ -402,6 +433,7 @@ async function loadSettings() {
  SL = Object.assign({}, SDEF, SET.sleep || {});
  RD = Object.assign({}, RDEF, SET.reading || {});
  RX = Object.assign({}, RXDEF, SET.relax || {});
+ CSET = Object.assign({}, CSDEF, SET.cash || {});
 }
 const metOf = c => HITEMS.filter(i => (c[i.k] || 0) >= HG[i.k]).length;
 
@@ -1615,6 +1647,490 @@ async function vRelaxSet(el, g) {
  };
  render();
 }
+/* ---------- Cashflow ---------- */
+const CSDEF = { cur: "₹", start: 1, limit: 0, goal: 0 };
+let CSET = Object.assign({}, CSDEF);
+let cashP = null;
+const CATCOL = ["#ff5fb0", "#8a3fd0", "#ffb36b", "#5fd0ff", "#7be0a8", "#ff8a7a", "#c9a6ff", "#f5d56b", "#5f9bff", "#d27bff"];
+const CSEED = { expense: ["Food", "Groceries", "Fuel", "Rent", "Bills", "Shopping", "Health", "Travel", "Entertainment", "Other"], income: ["Salary", "Business", "Interest", "Gift", "Other"] };
+const LKIND = [["emi", "Monthly EMI"], ["lump", "Pay in full by a date"], ["flex", "Pay when I can"]];
+const lkLabel = k => (LKIND.find(x => x[0] === k) || LKIND[2])[1];
+const ECOLS = "id,kind,category_id,amount,day,note,liability_id", LCOLS = "id,name,kind,total,emi,due_day,due_date,note,start_date";
+const mny = v => (v < 0 ? "-" : "") + CSET.cur + num(Math.abs(v));
+const mnyR = v => (v < 0 ? "-" : "") + CSET.cur + fmt(Math.abs(v));
+const r2 = v => Math.round(v * 100) / 100;
+const okAmt = v => Number.isFinite(v) && v > 0 && v <= 1e10;
+const okDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today() && d >= "2000-01-01";
+const shortDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const cmIdx = d => { const x = new Date(d + "T12:00:00"); return x.getFullYear() * 12 + x.getMonth() - (x.getDate() < CSET.start ? 1 : 0); };
+const cmDate = i => ymd(new Date(Math.floor(i / 12), i % 12, CSET.start, 12));
+const cmLabel = i => new Date(Math.floor(i / 12), i % 12, 1, 12).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+const cashCats = (C, kind, all) => C.cats.filter(c => c.kind === kind && (all || !c.hidden));
+const catColor = (C, c) => CATCOL[Math.max(0, cashCats(C, c.kind, true).findIndex(x => x.id === c.id)) % CATCOL.length];
+const eName = (C, e) => { if (e.liability_id) { const l = C.libs.find(x => x.id === e.liability_id); return l ? l.name + " (payment)" : "Loan payment"; } const c = C.cats.find(x => x.id === e.category_id); return c ? c.name : "Uncategorised"; };
+const sumE = (list, kind) => list.filter(e => e.kind === kind).reduce((s, e) => s + e.amount, 0);
+const byDayDesc = (a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.id - a.id;
+const fixE = e => Object.assign(e, { amount: Number(e.amount) });
+const fixL = l => Object.assign(l, { total: Number(l.total), emi: l.emi == null ? null : Number(l.emi) });
+const cfAdd = (C, row) => { fixE(row); C.ents.push(row); if (row.liability_id) C.pays.push(row); return row; };
+const cfDrop = (C, id) => { C.ents = C.ents.filter(e => e.id !== id); C.pays = C.pays.filter(e => e.id !== id); };
+
+async function seedCash() {
+ const rows = [];
+ for (const k of ["expense", "income"]) CSEED[k].forEach((n, i) => rows.push({ kind: k, name: n, sort: i }));
+ const r = await sb.from("cash_categories").insert(rows);
+ if (r.error) throw r.error;
+ try {
+  const next = Object.assign({}, SET, { cash: Object.assign({}, SET.cash || {}, { seeded: true }) });
+  const w = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+  if (!w.error) SET = next;
+ } catch (_) {}
+}
+async function pageAll(build) {
+ let all = [];
+ for (let i = 0; ; i += 1000) {
+  const r = await build().range(i, i + 999);
+  if (r.error) throw r.error;
+  const d = r.data || [];
+  all = all.concat(d);
+  if (d.length < 1000) return all;
+ }
+}
+async function loadCash(seeded) {
+ const from = cmDate(cmIdx(today()) - 12);
+ const [a, b, c, d] = await Promise.all([
+  sb.from("cash_categories").select("id,kind,name,budget,hidden,sort").order("sort").order("id"),
+  sb.from("cash_liabilities").select(LCOLS).order("id"),
+  pageAll(() => sb.from("cash_entries").select(ECOLS).gte("day", from).order("day").order("id")),
+  pageAll(() => sb.from("cash_entries").select(ECOLS).gt("liability_id", 0).order("id"))]);
+ if (a.error) throw a.error;
+ if (b.error) throw b.error;
+ if (!a.data.length && !seeded && !(SET.cash && SET.cash.seeded)) { await seedCash(); return loadCash(true); }
+ const ents = c.map(fixE), m = new Map(ents.map(e => [e.id, e]));
+ return { cats: a.data.map(x => Object.assign(x, { budget: x.budget == null ? null : Number(x.budget) })), libs: b.data.map(fixL), ents, pays: d.map(p => m.get(p.id) || fixE(p)) };
+}
+function getCash(force) {
+ if (force || !cashP) { const p = loadCash(false); cashP = p; p.catch(() => { if (cashP === p) cashP = null; }); }
+ return cashP;
+}
+const LOADING = '<p class="muted">Loading…</p>';
+async function cashLoad(el, g) {
+ el.innerHTML = LOADING;
+ await ready;
+ try { const C = await getCash(); return g === gen ? C : null; } catch (err) { if (g === gen) el.innerHTML = '<p class="msg err">Could not load: ' + esc(err.message) + '</p>'; return null; }
+}
+
+function libInfo(C, L) {
+ const td = today(), pays = C.pays.filter(p => p.liability_id === L.id), paid = pays.reduce((s, p) => s + p.amount, 0), bal = Math.max(0, r2(L.total - paid));
+ let next = null;
+ if (bal > 0.004) {
+  if (L.kind === "emi" && L.due_day) {
+   const x = new Date(td + "T12:00:00"), y = x.getFullYear(), m = x.getMonth(), dueThis = ymd(new Date(y, m, L.due_day, 12));
+   const paidThis = pays.filter(p => p.day.slice(0, 7) === td.slice(0, 7)).reduce((s, p) => s + p.amount, 0) >= (L.emi || 0) - 0.005 || dueThis < (L.start_date || "");
+   next = paidThis ? ymd(new Date(y, m + 1, L.due_day, 12)) : dueThis;
+  } else if (L.due_date) next = L.due_date;
+ }
+ const days = next ? Math.round((new Date(next + "T12:00:00") - new Date(td + "T12:00:00")) / 864e5) : null;
+ return { paid, bal, next, days, pays, left: L.kind === "emi" && L.emi > 0 ? Math.ceil(bal / L.emi - 1e-9) : null };
+}
+const dueTxt = i => i.days == null ? "" : i.days < 0 ? "Overdue by " + -i.days + (i.days === -1 ? " day" : " days") : i.days === 0 ? "Due today" : i.days === 1 ? "Due tomorrow" : "Due in " + i.days + " days";
+const erow = (C, e, armed) => '<div class="lrow"><span><b>' + esc(eName(C, e)) + '</b> · ' + dayName(e.day) + (e.note ? '<br><small>' + esc(e.note) + '</small>' : '') + '</span><span class="rt"><b class="' + (e.kind === "income" ? "inc" : "") + '">' + (e.kind === "income" ? "+" : "") + mny(e.amount) + '</b><button class="rm2" type="button" data-de="' + e.id + '">' + (armed === e.id ? 'Tap again' : 'Delete') + '</button></span></div>';
+
+const lastCat = {};
+function vCashAdd(kind) {
+ return async function (el, g) {
+  const C = await cashLoad(el, g);
+  if (!C) return;
+  const inc = kind === "income";
+  let msg = ["", ""], armed = null, date = today();
+  const render = () => {
+   const td = today(), cats = cashCats(C, kind), idx = cmIdx(td), s0 = cmDate(idx), e0 = cmDate(idx + 1), mine = C.ents.filter(e => e.kind === kind);
+   const tSum = mine.filter(e => e.day === td).reduce((s, e) => s + e.amount, 0), mSum = mine.filter(e => e.day >= s0 && e.day < e0).reduce((s, e) => s + e.amount, 0);
+   const sel = cats.some(c => c.id === lastCat[kind]) ? lastCat[kind] : cats[0] && cats[0].id;
+   const recent = mine.slice().sort(byDayDesc).slice(0, 8);
+   let h = '<div class="hyd"><div class="kpis money">' + kpi("Today", mnyR(tSum), inc ? "received today" : "spent today") +
+    kpi(cmLabel(idx), mnyR(mSum), !inc && CSET.limit > 0 ? (CSET.limit - mSum >= 0 ? mnyR(CSET.limit - mSum) + " left of " + mnyR(CSET.limit) : "over the limit by " + mnyR(mSum - CSET.limit)) : inc ? "received this month" : "spent this month") + '</div>' +
+    '<form class="box ex" id="cf" novalidate><label for="cfa" style="margin-top:0">Amount (' + esc(CSET.cur) + ')</label><input id="cfa" class="amt" name="a" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0" autocomplete="off">' +
+    '<label>Category</label>' + (cats.length ? '<div class="cats" role="radiogroup" aria-label="Category">' + cats.map(c => '<label class="cp"><input type="radio" name="c" value="' + c.id + '"' + (c.id === sel ? ' checked' : '') + '><span>' + esc(c.name) + '</span></label>').join("") + '</div>' : '<p class="muted">No categories yet.</p>') +
+    '<p class="muted" style="margin:6px 0 0"><a class="link" href="#settings-wealth-categories">Add or change categories</a></p>' +
+    '<div class="grid2"><div><label for="cfd">Date</label><input id="cfd" name="d" type="date" max="' + td + '" value="' + date + '"></div><div><label for="cfn">Note (optional)</label><input id="cfn" name="n" maxlength="120" placeholder="' + (inc ? 'e.g. December salary' : 'e.g. Lunch with friends') + '" autocomplete="off"></div></div>' +
+    '<button class="go" type="submit">Add ' + (inc ? 'income' : 'expense') + '</button><p class="msg ' + msg[1] + '" role="status">' + esc(msg[0]) + '</p></form>';
+   if (recent.length) h += '<div class="box"><b>Recent ' + (inc ? 'income' : 'expenses') + '</b>' + recent.map(e => erow(C, e, armed)).join("") + '</div>';
+   h += '<p class="muted"><a class="link" href="#wealth-cashflow-history">See every entry</a></p></div>';
+   el.innerHTML = h;
+   const f = $("cf");
+   f.querySelectorAll("input[name=c]").forEach(r => r.onchange = () => { lastCat[kind] = +r.value; });
+   f.onsubmit = async ev => {
+    ev.preventDefault();
+    const amount = r2(Number(f.elements.a.value)), d = f.elements.d.value, note = f.elements.n.value.trim(), cEl = f.querySelector("input[name=c]:checked"), cid = cEl ? +cEl.value : null;
+    const bad = !okAmt(amount) ? "Enter an amount above 0." : !cid ? "Pick a category." : !okDay(d) ? "Pick today or an earlier date." : "";
+    if (bad) return fmsg(f, bad, "err");
+    f.querySelector(".go").disabled = true; date = d; lastCat[kind] = cid;
+    const r = await sb.from("cash_entries").insert({ kind, category_id: cid, amount, day: d, note: note || null }).select(ECOLS).single();
+    if (g !== gen) return;
+    if (r.error) msg = ["Not saved: " + r.error.message, "err"];
+    else { cfAdd(C, r.data); msg = [mny(amount) + " added to " + (C.cats.find(c => c.id === cid) || {}).name + ".", "ok"]; }
+    armed = null; render();
+   };
+   el.querySelectorAll("[data-de]").forEach(b => b.onclick = async () => {
+    const id = +b.dataset.de;
+    if (armed !== id) { armed = id; return render(); }
+    b.disabled = true;
+    const r = await sb.from("cash_entries").delete().eq("id", id);
+    if (g !== gen) return;
+    armed = null;
+    if (r.error) msg = ["Could not delete: " + r.error.message, "err"]; else { cfDrop(C, id); msg = ["Deleted.", "ok"]; }
+    render();
+   });
+  };
+  render();
+ };
+}
+
+const libFields = (L, id, edit) => {
+ const k = L.kind;
+ return '<label>Name<input name="n" maxlength="60" value="' + esc(L.name) + '" placeholder="e.g. Bike loan, Friend, Credit card" autocomplete="off"></label>' +
+  '<label>How do you repay it?<select name="k">' + LKIND.map(x => '<option value="' + x[0] + '"' + (x[0] === k ? ' selected' : '') + '>' + x[1] + '</option>').join("") + '</select></label>' +
+  '<label>' + (edit ? 'Total amount owed, before any payments' : 'Amount you owe now') + ' (' + esc(CSET.cur) + ')<input name="t" type="number" inputmode="decimal" min="0.01" step="0.01" value="' + (L.total || "") + '"></label>' +
+  '<div class="lf-emi' + (k === "emi" ? "" : " hide") + '"><div class="grid2"><div><label>EMI amount<input name="e" type="number" inputmode="decimal" min="0.01" step="0.01" value="' + (L.emi || "") + '"></label></div><div><label>EMI day of month (1-28)<input name="dd" type="number" inputmode="numeric" min="1" max="28" step="1" value="' + (L.due_day || "") + '"></label></div></div></div>' +
+  '<div class="lf-date' + (k === "emi" ? " hide" : "") + '"><label>Due date (optional)<input name="dt" type="date" value="' + (L.due_date || "") + '"></label></div>' +
+  '<label>Note (optional)<input name="no" maxlength="120" value="' + esc(L.note || "") + '"></label>';
+};
+const wireLib = root => root.querySelectorAll("select[name=k]").forEach(s => s.onchange = () => { const f = s.form; f.querySelector(".lf-emi").classList.toggle("hide", s.value !== "emi"); f.querySelector(".lf-date").classList.toggle("hide", s.value === "emi"); });
+const readLib = f => {
+ const k = f.elements.k.value, e = f.elements.e.value === "" ? null : r2(Number(f.elements.e.value)), dd = f.elements.dd.value === "" ? null : Number(f.elements.dd.value);
+ return { name: f.elements.n.value.trim().replace(/\s+/g, " "), kind: k, total: r2(Number(f.elements.t.value)), emi: k === "emi" ? e : null, due_day: k === "emi" ? dd : null, due_date: k === "emi" ? null : (f.elements.dt.value || null), note: f.elements.no.value.trim() || null };
+};
+const checkLib = (C, v, id) => !v.name ? "Enter a name." : C.libs.some(l => l.id !== id && l.name.toLowerCase() === v.name.toLowerCase()) ? "You already have a liability with this name." : !okAmt(v.total) ? "Enter the amount you owe." :
+ v.kind === "emi" && !okAmt(v.emi) ? "Enter the EMI amount." : v.kind === "emi" && !(Number.isInteger(v.due_day) && v.due_day >= 1 && v.due_day <= 28) ? "EMI day must be 1 to 28." : v.due_date && !/^\d{4}-\d{2}-\d{2}$/.test(v.due_date) ? "Pick a valid due date." : "";
+
+async function vCashLib(el, g) {
+ const C = await cashLoad(el, g);
+ if (!C) return;
+ let msg = ["", ""], payOf = null, histOf = null, armed = null;
+ const blank = { name: "", kind: "emi", total: "", emi: "", due_day: "", due_date: "", note: "" };
+ const render = () => {
+  const td = today(), infos = C.libs.map(l => ({ l, i: libInfo(C, l) })), open = infos.filter(x => x.i.bal > 0.004), cleared = infos.filter(x => x.i.bal <= 0.004);
+  open.sort((a, b) => (a.i.days == null) - (b.i.days == null) || (a.i.days || 0) - (b.i.days || 0));
+  const owe = open.reduce((s, x) => s + x.i.bal, 0), emiSum = open.filter(x => x.l.kind === "emi").reduce((s, x) => s + x.l.emi, 0), paidAll = C.pays.reduce((s, p) => s + p.amount, 0), nxt = open.find(x => x.i.days != null);
+  let h = '<div class="hyd"><div class="kpis money">' + kpi("Total owed", mnyR(owe), open.length + (open.length === 1 ? " liability" : " liabilities")) + kpi("Monthly EMIs", mnyR(emiSum), "every month") +
+   kpi("Next due", nxt ? shortDate(nxt.i.next) : "–", nxt ? esc(nxt.l.name) + " · " + (nxt.i.days < 0 ? "overdue" : nxt.i.days === 0 ? "today" : "in " + nxt.i.days + "d") : "nothing scheduled") + kpi("Paid so far", mnyR(paidAll), "towards liabilities") + '</div>';
+  h += '<p class="msg ' + msg[1] + '" role="status">' + esc(msg[0]) + '</p>';
+  h += open.map(({ l, i }) => {
+   const pct = Math.min(100, i.paid / (i.paid + i.bal) * 100);
+   let info = l.kind === "emi" ? mny(l.emi) + ' on day ' + l.due_day + ' every month' + (i.left ? ' · ' + i.left + (i.left === 1 ? ' EMI' : ' EMIs') + ' left' : '') : l.due_date ? 'Due ' + nice(l.due_date) : 'Pay whenever you have money';
+   if (l.note) info += '<br>' + esc(l.note);
+   const pays = i.pays.slice().sort(byDayDesc);
+   let card = '<div class="box" data-lib="' + l.id + '"><b class="exn">' + esc(l.name) + '</b><span class="tag">' + lkLabel(l.kind) + '</span>' + (i.days != null && i.days <= 7 ? '<span class="otag">' + dueTxt(i) + '</span>' : '') +
+    '<p class="big2">' + mnyR(i.bal) + ' <small>left of ' + mnyR(i.paid + i.bal) + '</small></p><div class="pbar" style="margin-top:10px"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+    '<p class="muted" style="margin:10px 0 0">' + info + (i.next && !(i.days <= 7) ? '<br>' + dueTxt(i) + ' (' + shortDate(i.next) + ')' : '') + '</p>' +
+    '<div class="acts" style="display:flex;gap:10px;margin-top:12px"><button class="go" style="width:auto;margin:0;padding:0 20px" type="button" data-pay="' + l.id + '">' + (payOf === l.id ? 'Close' : 'Pay') + '</button><button class="out" style="margin:0" type="button" data-hist="' + l.id + '">' + (histOf === l.id ? 'Hide payments' : 'Payments (' + pays.length + ')') + '</button></div>';
+   if (payOf === l.id) {
+    const def = l.kind === "emi" ? Math.min(l.emi, i.bal) : i.bal;
+    card += '<form class="ex payf" data-pf="' + l.id + '" novalidate><div class="grid2"><div><label>Amount<input name="a" type="number" inputmode="decimal" min="0.01" step="0.01" value="' + r2(def) + '"></label></div><div><label>Date<input name="d" type="date" max="' + td + '" value="' + td + '"></label></div></div><label>Note (optional)<input name="n" maxlength="120"></label>' +
+     '<button class="link" type="button" data-full="' + r2(i.bal) + '">Pay full balance (' + mny(i.bal) + ')</button><div class="acts"><button class="go" type="submit">Record payment</button></div><p class="msg" role="status"></p></form>';
+   }
+   if (histOf === l.id) card += pays.length ? '<div style="margin-top:8px">' + pays.map(p => erow(C, Object.assign({}, p, { liability_id: null, category_id: -1 }), armed).replace('<b>Uncategorised</b>', '<b>Payment</b>')).join("") + '</div>' : '<p class="muted">No payments yet.</p>';
+   return card + '</div>';
+  }).join("");
+  if (!open.length) h += '<div class="box"><p class="muted" style="margin:0">' + (C.libs.length ? 'Nothing owed. All liabilities are cleared.' : 'No liabilities yet. Add one below.') + '</p></div>';
+  h += '<form class="box ex" id="lf" novalidate><b class="exn">Add a liability</b>' + libFields(blank, "new") + '<div class="acts"><button class="go" type="submit">Add liability</button></div><p class="msg" role="status"></p></form>';
+  if (cleared.length) h += '<div class="box"><b>Cleared</b>' + cleared.map(({ l, i }) => '<div class="lrow"><span>' + esc(l.name) + '<br><small>Paid ' + mny(i.paid) + '</small></span><span class="tag on">Cleared</span></div>').join("") + '</div>';
+  h += '<p class="muted"><a class="link" href="#settings-wealth-liabilities">Edit or delete liabilities</a></p></div>';
+  el.innerHTML = h;
+  wireLib(el);
+  const af = $("lf");
+  af.onsubmit = async ev => {
+   ev.preventDefault();
+   const v = readLib(af), bad = checkLib(C, v, null);
+   if (bad) return fmsg(af, bad, "err");
+   af.querySelector(".go").disabled = true;
+   const r = await sb.from("cash_liabilities").insert(Object.assign({ start_date: today() }, v)).select(LCOLS).single();
+   if (g !== gen) return;
+   if (r.error) msg = ["Not saved: " + r.error.message, "err"]; else { C.libs.push(fixL(r.data)); msg = [v.name + " added.", "ok"]; }
+   render();
+  };
+  el.querySelectorAll("[data-pay]").forEach(b => b.onclick = () => { payOf = payOf === +b.dataset.pay ? null : +b.dataset.pay; msg = ["", ""]; render(); });
+  el.querySelectorAll("[data-hist]").forEach(b => b.onclick = () => { histOf = histOf === +b.dataset.hist ? null : +b.dataset.hist; armed = null; render(); });
+  el.querySelectorAll("[data-full]").forEach(b => b.onclick = () => { b.form.elements.a.value = b.dataset.full; });
+  el.querySelectorAll("form[data-pf]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault();
+   const l = C.libs.find(x => x.id === +f.dataset.pf), i = libInfo(C, l), amount = r2(Number(f.elements.a.value)), d = f.elements.d.value, note = f.elements.n.value.trim();
+   const bad = !okAmt(amount) ? "Enter an amount above 0." : amount > i.bal + 0.004 ? "You owe only " + mny(i.bal) + "." : !okDay(d) ? "Pick today or an earlier date." : "";
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const r = await sb.from("cash_entries").insert({ kind: "expense", category_id: null, liability_id: l.id, amount, day: d, note: note || null }).select(ECOLS).single();
+   if (g !== gen) return;
+   if (r.error) return (msg = ["Not saved: " + r.error.message, "err"], render());
+   cfAdd(C, r.data); payOf = null;
+   const left = libInfo(C, l).bal;
+   msg = [mny(amount) + " paid to " + l.name + (left > 0.004 ? ". " + mny(left) + " left." : ". Cleared!"), "ok"]; render();
+  });
+  el.querySelectorAll("[data-de]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.de;
+   if (armed !== id) { armed = id; return render(); }
+   b.disabled = true;
+   const r = await sb.from("cash_entries").delete().eq("id", id);
+   if (g !== gen) return;
+   armed = null;
+   if (r.error) msg = ["Could not delete: " + r.error.message, "err"]; else { cfDrop(C, id); msg = ["Payment deleted. The balance went back up.", "ok"]; }
+   render();
+  });
+ };
+ render();
+}
+async function vCashHist(el, g) {
+ const C = await cashLoad(el, g);
+ if (!C) return;
+ const cur = cmIdx(today());
+ let mi = cur, kind = "all", cat = "all", lim = 100, editId = null, armed = null, msg = ["", ""];
+ const render = () => {
+  const td = today(), s0 = cmDate(mi), e0 = cmDate(mi + 1);
+  const all = C.ents.filter(e => e.day >= s0 && e.day < e0 && (kind === "all" || e.kind === kind) && (cat === "all" || (cat === "loan" ? !!e.liability_id : !e.liability_id && "c" + e.category_id === cat))).sort(byDayDesc);
+  const inc = sumE(all, "income"), exp = sumE(all, "expense"), list = all.slice(0, lim);
+  const catOpts = '<option value="all">All categories</option>' + ["expense", "income"].map(k => cashCats(C, k, true).map(c => '<option value="c' + c.id + '"' + (cat === "c" + c.id ? ' selected' : '') + '>' + esc(c.name) + (kind === "all" ? ' (' + k + ')' : '') + '</option>').join("")).join("") + '<option value="loan"' + (cat === "loan" ? ' selected' : '') + '>Loan payments</option>';
+  let monthOpts = ""; for (let i = cur; i >= cur - 12; i--) monthOpts += '<option value="' + i + '"' + (i === mi ? ' selected' : '') + '>' + cmLabel(i) + '</option>';
+  let h = '<div class="hyd"><div class="box ex"><div class="grid2"><div><label for="hm" style="margin-top:0">Month</label><select id="hm">' + monthOpts + '</select></div><div><label for="hc" style="margin-top:0">Category</label><select id="hc">' + catOpts + '</select></div></div>' +
+   '<div class="seg" style="margin-top:12px">' + [["all", "All"], ["expense", "Expenses"], ["income", "Income"]].map(x => '<button type="button" data-hk="' + x[0] + '"' + (kind === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x[1] + '</button>').join("") + '</div>' +
+   '<p class="muted" style="margin:12px 0 0">' + all.length + (all.length === 1 ? ' entry' : ' entries') + ' · income <b>' + mny(inc) + '</b> · expense <b>' + mny(exp) + '</b></p></div>';
+  h += '<p class="msg ' + msg[1] + '" role="status">' + esc(msg[0]) + '</p>';
+  if (list.length) {
+   h += '<div class="box">' + list.map(e => {
+    if (editId === e.id) {
+     return '<form class="ex ef" data-ef="' + e.id + '" novalidate><b>Edit ' + esc(eName(C, e)) + '</b><div class="grid2"><div><label>Amount<input name="a" type="number" inputmode="decimal" min="0.01" step="0.01" value="' + e.amount + '"></label></div><div><label>Date<input name="d" type="date" max="' + td + '" value="' + e.day + '"></label></div></div>' +
+      (e.liability_id ? '' : '<label>Category<select name="c">' + cashCats(C, e.kind, true).filter(c => !c.hidden || c.id === e.category_id).map(c => '<option value="' + c.id + '"' + (c.id === e.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join("") + '</select></label>') +
+      '<label>Note (optional)<input name="n" maxlength="120" value="' + esc(e.note || "") + '"></label><div class="acts"><button class="go" type="submit">Save</button><button class="out" type="button" data-ec="1">Cancel</button></div><p class="msg" role="status"></p></form>';
+    }
+    return '<div class="lrow"><span><b>' + esc(eName(C, e)) + '</b> · ' + dayName(e.day) + (e.note ? '<br><small>' + esc(e.note) + '</small>' : '') + '</span><span class="rt"><b class="' + (e.kind === "income" ? "inc" : "") + '">' + (e.kind === "income" ? "+" : "") + mny(e.amount) + '</b><button class="rm2 edit" type="button" data-ed="' + e.id + '">Edit</button><button class="rm2" type="button" data-de="' + e.id + '">' + (armed === e.id ? 'Tap again' : 'Delete') + '</button></span></div>';
+   }).join("") + '</div>';
+   if (all.length > lim) h += '<button class="out" style="margin:0 0 12px" type="button" data-more="1">Show more (' + (all.length - lim) + ' left)</button>';
+  } else h += '<div class="box"><p class="muted" style="margin:0">Nothing here for this filter.</p></div>';
+  h += '</div>';
+  el.innerHTML = h;
+  $("hm").onchange = ev => { mi = +ev.target.value; lim = 100; editId = null; render(); };
+  $("hc").onchange = ev => { cat = ev.target.value; lim = 100; editId = null; render(); };
+  el.querySelectorAll("[data-hk]").forEach(b => b.onclick = () => { kind = b.dataset.hk; if (cat !== "all" && cat !== "loan") { const c = C.cats.find(x => "c" + x.id === cat); if (c && kind !== "all" && c.kind !== kind) cat = "all"; } lim = 100; editId = null; render(); });
+  el.querySelectorAll("[data-more]").forEach(b => b.onclick = () => { lim += 100; render(); });
+  el.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { editId = +b.dataset.ed; msg = ["", ""]; render(); });
+  el.querySelectorAll("[data-ec]").forEach(b => b.onclick = () => { editId = null; render(); });
+  el.querySelectorAll("[data-de]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.de;
+   if (armed !== id) { armed = id; return render(); }
+   b.disabled = true;
+   const r = await sb.from("cash_entries").delete().eq("id", id);
+   if (g !== gen) return;
+   armed = null;
+   if (r.error) msg = ["Could not delete: " + r.error.message, "err"]; else { cfDrop(C, id); msg = ["Deleted.", "ok"]; }
+   render();
+  });
+  el.querySelectorAll("form[data-ef]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault();
+   const e = C.ents.find(x => x.id === +f.dataset.ef), amount = r2(Number(f.elements.a.value)), d = f.elements.d.value, note = f.elements.n.value.trim(), cid = e.liability_id ? null : +f.elements.c.value;
+   let bad = !okAmt(amount) ? "Enter an amount above 0." : !okDay(d) ? "Pick today or an earlier date." : "";
+   if (!bad && e.liability_id) { const l = C.libs.find(x => x.id === e.liability_id); if (l && amount > libInfo(C, l).bal + e.amount + 0.004) bad = "That is more than you owed."; }
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const patch = e.liability_id ? { amount, day: d, note: note || null } : { amount, day: d, note: note || null, category_id: cid };
+   const r = await sb.from("cash_entries").update(patch).eq("id", e.id);
+   if (g !== gen) return;
+   if (r.error) msg = ["Not saved: " + r.error.message, "err"]; else { Object.assign(e, patch); msg = ["Saved.", "ok"]; }
+   editId = null; render();
+  });
+ };
+ render();
+}
+
+async function vCashSet(el, g) {
+ el.innerHTML = LOADING;
+ await ready;
+ if (g !== gen) return;
+ let msg = ["", ""];
+ const render = () => {
+  el.innerHTML = '<form class="box ex" id="csf" novalidate><b class="exn">Cashflow settings</b>' +
+   '<div class="grid2"><div><label>Currency symbol<input name="cur" maxlength="4" value="' + esc(CSET.cur) + '"></label></div><div><label>Month starts on day (1-28)<input name="start" type="number" inputmode="numeric" min="1" max="28" step="1" value="' + CSET.start + '"></label></div></div>' +
+   '<p class="muted" style="margin:6px 0 0">If your salary comes on the 25th, set 25. Your month then runs from the 25th to the 24th.</p>' +
+   '<label>Monthly spending limit (0 for none)<input name="limit" type="number" inputmode="decimal" min="0" step="1" value="' + (CSET.limit || 0) + '"></label>' +
+   '<label>Monthly savings goal (0 for none)<input name="goal" type="number" inputmode="decimal" min="0" step="1" value="' + (CSET.goal || 0) + '"></label>' +
+   '<div class="acts"><button class="go" type="submit">Save</button></div><p class="msg ' + msg[1] + '" role="status">' + esc(msg[0]) + '</p></form>' +
+   '<p class="muted"><a class="link" href="#settings-wealth-categories">Categories and budgets</a> · <a class="link" href="#settings-wealth-liabilities">Liabilities</a></p>';
+  const f = $("csf");
+  f.onsubmit = async ev => {
+   ev.preventDefault();
+   const cur = f.elements.cur.value.trim(), start = Number(f.elements.start.value), limit = r2(Number(f.elements.limit.value || 0)), goal = r2(Number(f.elements.goal.value || 0));
+   const bad = !cur ? "Enter a currency symbol." : !(Number.isInteger(start) && start >= 1 && start <= 28) ? "Month start must be 1 to 28." : !(limit >= 0 && limit <= 1e10) || !(goal >= 0 && goal <= 1e10) ? "Limit and goal must be 0 or more." : "";
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const next = Object.assign({}, SET, { cash: Object.assign({}, SET.cash || {}, { cur, start, limit, goal }) });
+   const { error } = await sb.from("user_settings").upsert({ user_id: uid, data: next, updated_at: new Date().toISOString() });
+   if (g !== gen) return;
+   if (error) msg = ["Could not save: " + error.message, "err"]; else { SET = next; CSET = Object.assign({}, CSDEF, next.cash); cashP = null; msg = ["Saved.", "ok"]; }
+   render();
+  };
+ };
+ render();
+}
+
+async function vCashCats(el, g) {
+ const C = await cashLoad(el, g);
+ if (!C) return;
+ const notes = {}, armed = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const clear = () => { for (const k in notes) delete notes[k]; };
+ const budF = (kind, v) => kind === "expense" ? '<label>Monthly budget (optional)<input name="b" type="number" inputmode="decimal" min="0" step="1" value="' + (v || "") + '" placeholder="No budget"></label>' : "";
+ const readB = f => f.elements.b ? (f.elements.b.value === "" ? 0 : r2(Number(f.elements.b.value))) : 0;
+ const check = (kind, name, id, b) => !name ? "Enter a name." : C.cats.some(c => c.kind === kind && c.id !== id && c.name.toLowerCase() === name.toLowerCase()) ? "You already have this category." : !(b >= 0 && b <= 1e10) ? "Budget must be 0 or more." : "";
+ const sec = kind => '<h2 class="sec dsec">' + (kind === "expense" ? 'Expense categories' : 'Income categories') + '</h2>' +
+  cashCats(C, kind, true).map(c => '<form class="box ex" data-cat="' + c.id + '" novalidate><b class="exn">' + esc(c.name) + '</b>' + (c.hidden ? '<span class="tag">Hidden</span>' : '') + (c.budget ? '<span class="tag on">Budget ' + mnyR(c.budget) + '</span>' : '') +
+   '<label>Name<input name="n" maxlength="40" value="' + esc(c.name) + '"></label>' + budF(kind, c.budget) +
+   '<div class="acts"><button class="go" type="submit">Save</button><button class="out" type="button" data-hide="' + c.id + '">' + (c.hidden ? 'Show' : 'Hide') + '</button><button class="out" type="button" data-delc="' + c.id + '">' + (armed[c.id] ? 'Tap again to delete' : 'Delete') + '</button></div>' + note("c" + c.id) + '</form>').join("") +
+  '<form class="box ex" data-addc="' + kind + '" novalidate><b class="exn">Add ' + kind + ' category</b><label>Name<input name="n" maxlength="40" placeholder="' + (kind === "expense" ? "e.g. Pets, Gym, Education" : "e.g. Rent received, Freelance") + '" autocomplete="off"></label>' + budF(kind, "") + '<div class="acts"><button class="go" type="submit">Add</button></div>' + note("add" + kind) + '</form>';
+ const render = () => {
+  el.innerHTML = '<p class="muted" style="margin:0">Hide a category to stop using it but keep its history. Delete works only when nothing uses it.</p>' + sec("expense") + sec("income");
+  el.querySelectorAll("form[data-cat]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const c = C.cats.find(x => x.id === +f.dataset.cat), name = f.elements.n.value.trim().replace(/\s+/g, " "), b = readB(f), bad = check(c.kind, name, c.id, b);
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const patch = c.kind === "expense" ? { name, budget: b > 0 ? b : null } : { name };
+   const r = await sb.from("cash_categories").update(patch).eq("id", c.id);
+   if (g !== gen) return;
+   if (r.error) notes["c" + c.id] = ["Could not save: " + r.error.message, "err"]; else { Object.assign(c, patch); notes["c" + c.id] = ["Saved.", "ok"]; }
+   render();
+  });
+  el.querySelectorAll("[data-hide]").forEach(b => b.onclick = async () => {
+   clear(); b.disabled = true;
+   const c = C.cats.find(x => x.id === +b.dataset.hide), r = await sb.from("cash_categories").update({ hidden: !c.hidden }).eq("id", c.id);
+   if (g !== gen) return;
+   if (r.error) notes["c" + c.id] = ["Could not save: " + r.error.message, "err"]; else { c.hidden = !c.hidden; notes["c" + c.id] = [c.hidden ? "Hidden. Old entries are kept." : "Visible again.", "ok"]; }
+   render();
+  });
+  el.querySelectorAll("[data-delc]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.delc; clear();
+   if (!armed[id]) { for (const k in armed) delete armed[k]; armed[id] = true; notes["c" + id] = ["Tap again to delete this category.", "err"]; return render(); }
+   b.disabled = true;
+   const r = await sb.from("cash_categories").delete().eq("id", id);
+   delete armed[id];
+   if (g !== gen) return;
+   if (r.error) notes["c" + id] = [r.error.code === "23503" ? "Entries use this category, so it cannot be deleted. Hide it instead." : "Could not delete: " + r.error.message, "err"];
+   else C.cats = C.cats.filter(x => x.id !== id);
+   render();
+  });
+  el.querySelectorAll("form[data-addc]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault(); clear();
+   const kind = f.dataset.addc, name = f.elements.n.value.trim().replace(/\s+/g, " "), b = readB(f), bad = check(kind, name, null, b);
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const sort = Math.max(-1, ...C.cats.filter(c => c.kind === kind).map(c => c.sort || 0)) + 1;
+   const r = await sb.from("cash_categories").insert({ kind, name, sort, budget: kind === "expense" && b > 0 ? b : null }).select("id,kind,name,budget,hidden,sort").single();
+   if (g !== gen) return;
+   if (r.error) notes["add" + kind] = ["Could not save: " + r.error.message, "err"]; else { C.cats.push(Object.assign(r.data, { budget: r.data.budget == null ? null : Number(r.data.budget) })); notes["add" + kind] = [name + " added.", "ok"]; }
+   render();
+  });
+ };
+ render();
+}
+
+async function vCashLibSet(el, g) {
+ const C = await cashLoad(el, g);
+ if (!C) return;
+ const notes = {}, armed = {};
+ const note = id => '<p class="msg' + (notes[id] ? ' ' + notes[id][1] : '') + '" role="status">' + (notes[id] ? esc(notes[id][0]) : '') + '</p>';
+ const render = () => {
+  el.innerHTML = '<p class="muted" style="margin:0">Change a liability here. The balance is the total below minus the payments you recorded.</p>' +
+   (C.libs.length ? C.libs.map(l => { const i = libInfo(C, l); return '<form class="box ex" data-lib="' + l.id + '" novalidate><b class="exn">' + esc(l.name) + '</b><span class="tag' + (i.bal > 0.004 ? ' on' : '') + '">' + (i.bal > 0.004 ? mnyR(i.bal) + ' left' : 'Cleared') + '</span>' + libFields(l, l.id, true) +
+    '<div class="acts"><button class="go" type="submit">Save</button><button class="out" type="button" data-dell="' + l.id + '">' + (armed[l.id] ? 'Tap again to delete' : 'Delete') + '</button></div>' + note("l" + l.id) + '</form>'; }).join("") : '<div class="box"><p class="muted" style="margin:0">No liabilities yet. Add one on the Liabilities page.</p></div>') + note("top");
+  wireLib(el);
+  el.querySelectorAll("form[data-lib]").forEach(f => f.onsubmit = async ev => {
+   ev.preventDefault(); for (const k in notes) delete notes[k];
+   const l = C.libs.find(x => x.id === +f.dataset.lib), v = readLib(f), bad = checkLib(C, v, l.id);
+   if (bad) return fmsg(f, bad, "err");
+   f.querySelector(".go").disabled = true;
+   const r = await sb.from("cash_liabilities").update(v).eq("id", l.id);
+   if (g !== gen) return;
+   if (r.error) notes["l" + l.id] = ["Could not save: " + r.error.message, "err"]; else { Object.assign(l, v); notes["l" + l.id] = ["Saved.", "ok"]; }
+   render();
+  });
+  el.querySelectorAll("[data-dell]").forEach(b => b.onclick = async () => {
+   const id = +b.dataset.dell; for (const k in notes) delete notes[k];
+   if (!armed[id]) { for (const k in armed) delete armed[k]; armed[id] = true; notes["l" + id] = ["Past payments stay in your expense history. Tap again to delete.", "err"]; return render(); }
+   b.disabled = true;
+   const r = await sb.from("cash_liabilities").delete().eq("id", id);
+   delete armed[id];
+   if (g !== gen) return;
+   if (r.error) notes["l" + id] = ["Could not delete: " + r.error.message, "err"];
+   else { C.ents.forEach(e => { if (e.liability_id === id) e.liability_id = null; }); C.pays = C.pays.filter(p => p.liability_id); C.libs = C.libs.filter(x => x.id !== id); notes.top = ["Deleted.", "ok"]; }
+   render();
+  });
+ };
+ render();
+}
+
+function cfbars(list, W, lim) {
+ const H = 210, L = 52, B = 26, T = 12, Rp = 6, top = Math.max(1, lim || 0, ...list.map(x => x.v)) * 1.1, y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - Rp) / list.length;
+ const short = v => v >= 100000 ? num(Math.round(v / 10000) / 10) + "L" : v >= 1000 ? num(Math.round(v / 100) / 10) + "k" : num(Math.round(v));
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Daily spending, last ' + list.length + ' days">';
+ [0, top / 2.2, top / 1.1].forEach(v => { s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="#2b2537"/><text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end" fill="#a89fba" font-size="12">' + short(v) + '</text>'; });
+ list.forEach((x, i) => {
+  const w = bw * 0.66, bx = L + i * bw + (bw - w) / 2, dt = new Date(x.d + "T12:00:00");
+  if (x.v > 0) s += '<rect x="' + bx.toFixed(1) + '" y="' + y(x.v).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (y(0) - y(x.v)).toFixed(1) + '" rx="' + Math.min(5, w / 2).toFixed(1) + '" fill="' + (lim && x.v > lim ? "#ff8a7a" : "#8a3fd0") + '"><title>' + x.d + ': ' + mny(x.v) + '</title></rect>';
+  if (i % 5 === 4) s += '<text x="' + (bx + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + dt.getDate() + "/" + (dt.getMonth() + 1) + '</text>';
+ });
+ if (lim) s += '<path d="M' + L + ',' + y(lim).toFixed(1) + 'L' + (W - Rp) + ',' + y(lim).toFixed(1) + '" stroke="#ff8ac4" stroke-width="2" stroke-dasharray="5 4" fill="none"/>';
+ return '<div class="chart">' + s + '</svg></div>';
+}
+function cfmonths(list, W) {
+ const H = 220, L = 52, B = 26, T = 12, Rp = 6, top = Math.max(1, ...list.map(x => Math.max(x.inc, x.exp))) * 1.1, y = v => T + (H - T - B) * (1 - v / top), gw = (W - L - Rp) / list.length;
+ const short = v => v >= 100000 ? num(Math.round(v / 10000) / 10) + "L" : v >= 1000 ? num(Math.round(v / 100) / 10) + "k" : num(Math.round(v));
+ let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Income and expense by month">';
+ [0, top / 2.2, top / 1.1].forEach(v => { s += '<line x1="' + L + '" x2="' + (W - Rp) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="#2b2537"/><text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end" fill="#a89fba" font-size="12">' + short(v) + '</text>'; });
+ list.forEach((x, i) => {
+  const w = gw * 0.3, x0 = L + i * gw + gw * 0.18;
+  [[x.inc, "#ff5fb0", "Income"], [x.exp, "#8a3fd0", "Expense"]].forEach((b, j) => { if (b[0] > 0) s += '<rect x="' + (x0 + j * (w + 3)).toFixed(1) + '" y="' + y(b[0]).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (y(0) - y(b[0])).toFixed(1) + '" rx="' + Math.min(5, w / 2).toFixed(1) + '" fill="' + b[1] + '"><title>' + x.label + ' ' + b[2] + ': ' + mny(b[0]) + '</title></rect>'; });
+  s += '<text x="' + (L + i * gw + gw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#a89fba" font-size="12">' + x.label + '</text>';
+ });
+ return '<div class="chart">' + s + '</svg></div>';
+}
+function cashDash(C, per, W) {
+ const td = today(), cur = cmIdx(td);
+ if (!C.ents.length && !C.libs.length) return '<h2 class="sec dsec">Cashflow</h2><div class="box"><p class="muted" style="margin:0">No entries yet. Open <a href="#wealth-cashflow-expense" style="color:#ff8ac4">Add Expense</a> or <a href="#wealth-cashflow-income" style="color:#ff8ac4">Add Income</a> to start.</p></div>';
+ const P = { m0: [cur, cur], m1: [cur - 1, cur - 1], m3: [cur - 2, cur], m6: [cur - 5, cur] }[per], months = P[1] - P[0] + 1, ps = cmDate(P[0]), pe = cmDate(P[1] + 1);
+ const inP = C.ents.filter(e => e.day >= ps && e.day < pe), inc = sumE(inP, "income"), exp = sumE(inP, "expense"), saved = inc - exp;
+ const infos = C.libs.map(l => ({ l, i: libInfo(C, l) })).filter(x => x.i.bal > 0.004).sort((a, b) => (a.i.days == null) - (b.i.days == null) || (a.i.days || 0) - (b.i.days || 0));
+ const owe = infos.reduce((s, x) => s + x.i.bal, 0), emiSum = infos.filter(x => x.l.kind === "emi").reduce((s, x) => s + x.l.emi, 0);
+ const cs0 = cmDate(cur), ce0 = cmDate(cur + 1), curP = C.ents.filter(e => e.day >= cs0 && e.day < ce0), curExp = sumE(curP, "expense"), curSaved = sumE(curP, "income") - curExp;
+ const daysIn = Math.round((new Date(ce0 + "T12:00:00") - new Date(cs0 + "T12:00:00")) / 864e5), daysLeft = Math.max(1, Math.round((new Date(ce0 + "T12:00:00") - new Date(td + "T12:00:00")) / 864e5));
+ const group = (list, kind) => {
+  const m = {};
+  list.filter(e => e.kind === kind).forEach(e => {
+   const key = e.liability_id ? "loan" : e.category_id == null ? "none" : String(e.category_id), c = C.cats.find(x => String(x.id) === key);
+   (m[key] = m[key] || { name: key === "loan" ? "Loan payments" : key === "none" ? "Uncategorised" : c ? c.name : "Other", color: key === "loan" ? "#ffb3d9" : c ? catColor(C, c) : "#6f6a80", budget: c && c.budget ? c.budget * months : 0, n: 0 }).n += e.amount;
+  });
+  return Object.values(m).sort((a, b) => b.n - a.n);
+ };
+ const crow = (x, total, max) => { const w = x.budget ? Math.min(100, x.n / x.budget * 100) : x.n / max * 100, over = x.budget && x.n > x.budget; return '<div class="bk"><div class="row" style="margin:0"><span><i class="dot" style="background:' + x.color + '"></i>' + esc(x.name) + '</span><small class="muted">' + mnyR(x.n) + (x.budget ? ' of ' + mnyR(x.budget) : ' · ' + Math.round(x.n / total * 100) + '%') + '</small></div><div class="pbar"><i style="width:' + w.toFixed(1) + '%;background:' + (over ? "#ff8a7a" : x.color) + '"></i></div></div>'; };
+ const gE = group(inP, "expense"), gI = group(inP, "income");
+ const trend = []; for (let i = cur - 5; i <= cur; i++) { const a = cmDate(i), b = cmDate(i + 1), l = C.ents.filter(e => e.day >= a && e.day < b); trend.push({ label: new Date(Math.floor(i / 12), i % 12, 1, 12).toLocaleDateString("en-IN", { month: "short" }), inc: sumE(l, "income"), exp: sumE(l, "expense") }); }
+ const dayTot = {}; C.ents.forEach(e => { if (e.kind === "expense") dayTot[e.day] = (dayTot[e.day] || 0) + e.amount; });
+ const daily = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); daily.push({ d, v: dayTot[d] || 0 }); }
+ const dLim = CSET.limit > 0 ? CSET.limit / daysIn : 0;
+ const pl = { m0: cmLabel(cur), m1: cmLabel(cur - 1), m3: "last 3 months", m6: "last 6 months" }[per];
+ let h = '<h2 class="sec dsec">Cashflow</h2><div class="seg" style="display:flex;margin-bottom:12px">' + [["m0", "This month"], ["m1", "Last month"], ["m3", "3 months"], ["m6", "6 months"]].map(x => '<button type="button" style="flex:1;padding:0 4px" data-cfp="' + x[0] + '"' + (per === x[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + x[1] + '</button>').join("") + '</div>';
+ h += '<div class="kpis money">' + kpi("Income", mnyR(inc), pl) + kpi("Expense", mnyR(exp), pl) + kpi("Saved", mnyR(saved), inc ? (saved >= 0 ? Math.round(saved / inc * 100) + "% of income" : "spent more than earned") : "no income yet", saved > 0 ? 3 : 0) + kpi("Liabilities", mnyR(owe), emiSum ? mnyR(emiSum) + " EMI a month" : infos.length + " open") + '</div>';
+ if (CSET.limit > 0) {
+  const left = CSET.limit - curExp, pct = Math.min(100, curExp / CSET.limit * 100);
+  h += '<div class="box"><div class="row" style="margin:0"><b>Spending limit, ' + cmLabel(cur) + '</b><small class="muted">' + mnyR(curExp) + ' of ' + mnyR(CSET.limit) + '</small></div><div class="pbar"><i style="width:' + pct.toFixed(1) + '%;' + (left < 0 ? 'background:#ff8a7a' : '') + '"></i></div><p class="muted" style="margin:10px 0 0">' + (left >= 0 ? mnyR(left) + ' left for ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ', about ' + mnyR(left / daysLeft) + ' a day.' : 'Over the limit by ' + mnyR(-left) + '.') + '</p></div>';
+ }
+ if (CSET.goal > 0) h += '<div class="box"><div class="row" style="margin:0"><b>Savings goal, ' + cmLabel(cur) + '</b><small class="muted">' + mnyR(Math.max(0, curSaved)) + ' of ' + mnyR(CSET.goal) + '</small></div><div class="pbar"><i style="width:' + Math.min(100, Math.max(0, curSaved) / CSET.goal * 100).toFixed(1) + '%"></i></div><p class="muted" style="margin:10px 0 0">' + (curSaved >= CSET.goal ? 'Goal reached. Well done!' : curSaved > 0 ? mnyR(CSET.goal - curSaved) + ' more to reach your goal.' : 'Nothing saved yet this month.') + '</p></div>';
+ h += '<div class="box"><b>Income vs expense</b><p class="muted" style="margin:2px 0 8px">Last 6 months.</p>' + cfmonths(trend, W) + '<div class="legend"><span><i style="background:#ff5fb0"></i>Income</span><span><i style="background:#8a3fd0"></i>Expense</span></div></div>';
+ h += '<div class="box"><b>Daily spending</b><p class="muted" style="margin:2px 0 8px">Last 30 days.</p>' + cfbars(daily, W, dLim) + (dLim ? '<div class="legend"><span><i style="background:#8a3fd0"></i>Within limit</span><span><i style="background:#ff8a7a"></i>Above daily limit</span><span><i class="dash"></i>' + mnyR(dLim) + ' a day</span></div>' : '') + '</div>';
+ h += '<div class="box"><b>Where your money went</b><p class="muted" style="margin:2px 0 6px">' + pl + '. Budgets show as "of".</p>' + (gE.length ? gE.map(x => crow(x, exp, gE[0].n)).join("") : '<p class="muted">No expenses in this period.</p>') + '</div>';
+ h += '<div class="box"><b>Where it came from</b><p class="muted" style="margin:2px 0 6px">' + pl + '.</p>' + (gI.length ? gI.map(x => crow(Object.assign({}, x, { budget: 0 }), inc, gI[0].n)).join("") : '<p class="muted">No income in this period.</p>') + '</div>';
+ h += '<div class="box"><b>Liabilities</b>' + (infos.length ? infos.map(({ l, i }) => '<div class="bk"><div class="row" style="margin:0"><span>' + esc(l.name) + '</span><small class="muted">' + mnyR(i.bal) + ' left</small></div><div class="pbar"><i style="width:' + Math.min(100, i.paid / (i.paid + i.bal) * 100).toFixed(1) + '%"></i></div><small class="muted"><span class="tag" style="margin:0 6px 0 0">' + lkLabel(l.kind) + '</span>' + (i.days != null && i.days <= 7 ? '<span class="otag" style="margin:0 6px 0 0">' + dueTxt(i) + '</span>' : '') + (l.kind === "emi" ? mny(l.emi) + ' a month · ' + i.left + (i.left === 1 ? ' EMI' : ' EMIs') + ' left' : i.next ? dueTxt(i) + ' (' + shortDate(i.next) + ')' : 'Pay when you can') + '</small></div>').join("") +
+  (infos.some(x => x.l.kind === "emi") ? '<p class="muted" style="margin:12px 0 0">Your longest EMI finishes in about ' + Math.max(...infos.filter(x => x.l.kind === "emi").map(x => x.i.left)) + ' months.</p>' : '') : '<p class="muted">' + (C.libs.length ? 'Nothing owed. You are debt free!' : 'No liabilities. Add one on the <a href="#wealth-cashflow-liability" style="color:#ff8ac4">Liabilities</a> page.') + '</p>') + '</div>';
+ const rec = C.ents.slice().sort(byDayDesc).slice(0, 8);
+ h += '<div class="box"><b>Recent</b>' + (rec.length ? '<ul class="tl">' + rec.map(e => '<li class="up">' + esc(eName(C, e)) + (e.note ? ' · ' + esc(e.note) : '') + ' <b>' + (e.kind === "income" ? "+" : "-") + mny(e.amount) + '</b><small>' + nice(e.day) + '</small></li>').join("") + '</ul>' : '<p class="muted">Nothing yet.</p>') + '</div>';
+ return h;
+}
 function grid(list, range, W) {
  const L = 62, Rp = 6, T = 6, rowH = 34, B = 26, H = T + rowH * 3 + B, cw = (W - L - Rp) / list.length, FILL = ["#2b2537", "#8a3fd0", "#ff5fb0"];
  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hygiene per day, last ' + range + ' days">';
@@ -1699,9 +2215,9 @@ function bars(list, range, W) {
 async function vDash(el, g) {
  el.innerHTML = '<p class="muted">Loading…</p>';
  await ready;
- const [ra, rb, actErr, rc, rd, re, rf, rg, rh] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29)), loadRead().then(x => x, err => ({ error: err })), getSp().then(x => x, err => ({ error: err })), getRx().then(x => x, err => ({ error: err }))]);
+ const [ra, rb, actErr, rc, rd, re, rf, rg, rh, ri] = await Promise.all([sb.from("hydration_logs").select("day,ml").gte("day", daysAgo(29)), sb.from("hygiene_logs").select("day,item").gte("day", daysAgo(29)), getAct().then(() => null, err => err), sb.from("activity_logs").select("exercise_id,day,amount").gte("day", daysAgo(29)), sb.from("intake_logs").select("day,place,n").gte("day", daysAgo(29)), sb.from("sleep_logs").select("day,bed_at,wake_at").gte("day", daysAgo(29)), loadRead().then(x => x, err => ({ error: err })), getSp().then(x => x, err => ({ error: err })), getRx().then(x => x, err => ({ error: err })), getCash().then(x => x, err => ({ error: err }))]);
  if (g !== gen) return;
- const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error || rf.error || rg.error || rh.error, data = ra.data;
+ const error = ra.error || rb.error || actErr || rc.error || rd.error || re.error || rf.error || rg.error || rh.error || ri.error, data = ra.data;
  if (error) { el.innerHTML = '<p class="msg err">Could not load: ' + esc(error.message) + '</p>'; return; }
  const hy = []; for (let i = 29; i >= 0; i--) hy.push({ d: daysAgo(i), c: { brush: 0, bath: 0, motion: 0 } });
  const hyBy = {}; hy.forEach(x => { hyBy[x.d] = x; });
@@ -1764,6 +2280,7 @@ async function vDash(el, g) {
  const rxMix = RXd.acts.map(a => ({ a, n: RXd.logs.filter(l => l.activity_id === a.id && l.day >= daysAgo(29)).length })).sort((x, y) => y.n - x.n), rxMax = Math.max(1, ...rxMix.map(x => x.n));
  const rxRecent = RXd.logs.slice().reverse().slice(0, 8);
  let rangeRx = 7;
+ const CD = ri && ri.cats ? ri : { cats: [], libs: [], ents: [], pays: [] }; let cfPer = "m0";
  const by = {}; (data || []).forEach(x => { by[x.day] = (by[x.day] || 0) + x.ml; });
  const days = []; for (let i = 29; i >= 0; i--) { const d = daysAgo(i); days.push({ d, ml: by[d] || 0 }); }
  const t = days[29].ml, lvT = level(t), avg7 = days.slice(-7).reduce((s, x) => s + x.ml, 0) / 7;
@@ -1843,6 +2360,8 @@ async function vDash(el, g) {
    '<div class="box"><b>What you did</b>' + (RXd.acts.length ? rxgrid(RXd, hy.slice(-rangeRx), rangeRx, spW) + '<div class="legend"><span><i style="background:#ff5fb0"></i>Done</span><span><i style="background:#1e1929;border:1px solid #2b2537"></i>Not done</span></div>' : '<p class="muted">No relaxations yet. Add some in Settings.</p>') + '</div>' +
    '<div class="box"><b>Your mix, last 30 days</b>' + (rxMix.length ? rxMix.map(x => '<div class="bk"><div class="row" style="margin:0"><span>' + esc(x.a.name) + (x.a.stop_date ? ' <small class="muted">(stopped)</small>' : '') + '</span><small class="muted">' + x.n + (x.n === 1 ? ' time' : ' times') + '</small></div><div class="pbar"><i style="width:' + (x.n / rxMax * 100).toFixed(1) + '%"></i></div></div>').join("") : '<p class="muted">Nothing yet.</p>') + '</div>' +
    '<div class="box"><b>Recent</b>' + (rxRecent.length ? '<ul class="tl">' + rxRecent.map(l => { const a = RXd.acts.find(x => x.id === l.activity_id); return '<li class="up">' + esc(a ? a.name : "Relaxation") + (l.note ? ' · ' + esc(l.note) : '') + '<small>' + nice(l.day) + '</small></li>'; }).join("") + '</ul>' : '<p class="muted">Nothing logged yet. Open <a href="#health-mental-relaxation" style="color:#ff8ac4">Relaxation</a> to start.</p>') + '</div>';
+  el.innerHTML += cashDash(CD, cfPer, spW);
+  el.querySelectorAll(".seg button[data-cfp]").forEach(b => b.onclick = () => { cfPer = b.dataset.cfp; draw(); });
   el.querySelectorAll(".seg button[data-rxr]").forEach(b => b.onclick = () => { rangeRx = +b.dataset.rxr; draw(); });
   el.querySelectorAll(".seg button[data-spr]").forEach(b => b.onclick = () => { rangeSp = +b.dataset.spr; draw(); });
   el.querySelectorAll(".seg button[data-rr]").forEach(b => b.onclick = () => { rangeR = +b.dataset.rr; draw(); });
@@ -1907,7 +2426,7 @@ async function vHygSet(el, g) {
   SET = next; HG = Object.assign({}, HDEF, v); m("Saved.", "ok");
  };
 }
-const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet, sp: vSpir, spset: vSpirSet, rx: vRelax, rxset: vRelaxSet };
+const VIEWS = { hyd: vHyd, dash: vDash, hydset: vHydSet, hyg: vHyg, hygset: vHygSet, act: vAct, actset: vActSet, intk: vIntake, intset: vIntSet, slp: vSleep, slpset: vSleepSet, rd: vRead, rdset: vReadSet, sp: vSpir, spset: vSpirSet, rx: vRelax, rxset: vRelaxSet, cfx: vCashAdd("expense"), cfi: vCashAdd("income"), cfl: vCashLib, cfh: vCashHist, cfset: vCashSet, cfcat: vCashCats, cflset: vCashLibSet };
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>';
 function page() {
  gen++; setDrawer(false);
@@ -1940,9 +2459,9 @@ function show(session) {
  $("app").classList.toggle("hide", !session);
  document.body.classList.toggle("in", !!session);
  if (session) { const u = session.user, n = (u.user_metadata && u.user_metadata.name) || u.email; $("who").textContent = $("who2").textContent = "Signed in as " + n;
-  if (uid !== u.id) { uid = u.id; actP = null; EX = []; cfP = null; CF = []; spP = null; rxP = null; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
+  if (uid !== u.id) { uid = u.id; actP = null; EX = []; cfP = null; CF = []; spP = null; rxP = null; cashP = null; ready = loadSettings().catch(e => console.warn("Settings not loaded", e)); }
   page(); }
- else { uid = null; actP = null; EX = []; cfP = null; CF = []; spP = null; rxP = null; setDrawer(false); document.title = "Life Tracker"; }
+ else { uid = null; actP = null; EX = []; cfP = null; CF = []; spP = null; rxP = null; cashP = null; setDrawer(false); document.title = "Life Tracker"; }
 }
 $("t-in").onclick = () => setMode("in");
 $("t-up").onclick = () => setMode("up");
